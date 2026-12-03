@@ -138,8 +138,60 @@ textarea.field { resize: vertical; }
 }
 .notice { padding: 0.625rem 1.25rem; background: #fffbeb; border-bottom: 1px solid rgb(180 83 9 / 0.25); color: #78350f; font-size: 0.85rem; text-align: center; }
 .center-screen { display: grid; min-height: 100vh; place-content: center; justify-items: center; gap: 1rem; padding: 1.25rem; text-align: center; }
-.footer { display: flex; justify-content: center; padding: 2rem 1.25rem; border-top: 1px solid var(--line); }
-.footer img { height: 0.875rem; width: auto; }
+.footer { margin-top: 3rem; padding: 2.5rem 0 1.5rem; background: var(--tint); border-top: 1px solid var(--line); }
+.footer img { height: 0.875rem; width: auto; margin-bottom: 0.75rem; }
+.footer-grid { display: grid; gap: 1.75rem; }
+.footer nav { display: grid; align-content: start; justify-items: start; gap: 0.5rem; font-size: 0.875rem; }
+.footer nav a { color: var(--soft); }
+.footer nav a:hover { color: var(--brand); }
+.footer-note { margin-top: 2rem; text-align: center; }
+@media (min-width: 640px) { .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; } }
+
+/* Policy pages */
+.legal .tabs a[aria-current="page"] { background: var(--tint); border-color: var(--brand); color: var(--brand); }
+.legal h1 { font-size: 2.25rem; }
+.legal h2 { margin: 2rem 0 0.75rem; font-size: 1.15rem; }
+.legal section p, .legal section ul { margin-bottom: 0.75rem; color: var(--soft); }
+.legal ul { padding-left: 1.25rem; list-style: disc; }
+.legal li { margin-bottom: 0.35rem; }
+.legal li::marker { color: var(--brand); }
+.legal-intro { margin-top: 1.25rem; padding: 1rem 1.25rem; background: var(--tint); border-left: 4px solid var(--brand); border-radius: 0.75rem; }
+
+/* About */
+.about-hero { position: relative; overflow: hidden; padding: 5rem 0; background: linear-gradient(135deg, #cf1218 0%, #84060a 60%, #3d0204 100%); color: #fff; text-align: center; }
+.about-hero > .wrap { position: relative; }
+.about-hero h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.1; }
+.about-hero p { max-width: 34rem; margin: 1.25rem auto 0; opacity: 0.9; }
+.about-hero .about-eyebrow { margin: 0 auto 1.25rem; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.about-kanji { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font: 700 clamp(9rem, 34vw, 26rem)/1 "Yu Mincho", "Hiragino Mincho ProN", serif; white-space: nowrap; opacity: 0.08; pointer-events: none; }
+.tap-demo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.5rem; margin-top: 2.5rem; }
+.tap-card { width: 18rem; max-width: 100%; transform: rotate(-8deg); transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.tap-card:hover { transform: rotate(-4deg) scale(1.03); }
+.tap-phone { width: 270px; height: 520px; }
+.tap-wait { position: relative; display: grid; height: 100%; place-content: center; justify-items: center; gap: 1rem; color: var(--soft); font-size: 0.875rem; }
+.tap-wait img { width: 5rem; height: auto; }
+.tap-wait .ripple { top: calc(50% - 4.5rem); right: calc(50% - 3rem); }
+.is-tapped .tap-card { transform: translateY(-1.5rem) rotate(6deg) scale(0.95); }
+@media (min-width: 768px) {
+  .tap-demo { grid-template-columns: 1fr 1fr; align-items: center; }
+  .tap-card { justify-self: end; }
+  .tap-phone { justify-self: start; }
+  .tap-button { grid-column: 1 / -1; }
+  .is-tapped .tap-card { transform: translateX(4.5rem) rotate(5deg) scale(0.9); }
+}
+.journey { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; margin-top: 2rem; }
+.journey button { display: grid; justify-items: center; gap: 0.4rem; padding-top: 0.75rem; border-top: 4px solid var(--line); color: var(--soft); font-size: 0.8125rem; }
+.journey button span { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--line); border-radius: 999px; font-weight: 700; }
+.journey button.done { border-top-color: var(--brand); }
+.journey button[aria-pressed="true"] { color: var(--brand); font-weight: 600; }
+.journey button[aria-pressed="true"] span { background: var(--brand); border-color: var(--brand); color: #fff; }
+.journey-card { margin-top: 1rem; min-height: 9.5rem; }
+.about-numbers .stat dt { text-transform: none; font-size: 0.8125rem; }
+.about-numbers .stat dd { font-size: 2.25rem; }
+.maker { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.maker > div { flex: 1; min-width: 14rem; }
+.maker-mark { display: grid; width: 7rem; height: 7rem; place-items: center; background: var(--brand); border-radius: 1.5rem; }
+.maker-mark .pv-mark { background: #fff; }
 
 /* Home */
 .home { overflow: hidden; }
@@ -267,6 +319,7 @@ img.card-qr { display: block; }
 .pv-portfolio .pv-body { text-align: left; }
 .pv-photo { display: grid; place-items: center; flex-shrink: 0; width: 6rem; height: 6rem; margin-inline: auto; overflow: hidden; border-radius: 999px; font-size: 1.5rem; font-weight: 700; }
 .pv-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pv-mark { width: 70%; aspect-ratio: 448 / 343; -webkit-mask: url("../assets/shinku-mark.png") center / contain no-repeat; mask: url("../assets/shinku-mark.png") center / contain no-repeat; }
 .pv-who { margin-top: 1rem; min-width: 0; overflow-wrap: anywhere; }
 .pv-who h1 { font-size: 1.5rem; }
 .pv-who p { margin-top: 0.25rem; font-size: 0.875rem; font-weight: 600; }

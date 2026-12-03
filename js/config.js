@@ -9,3 +9,6 @@ export const SUPABASE_KEY =
 // Public address of your site, written onto NFC cards and QR codes, for example
 // "https://yourname.github.io/shinku-static/". Leave empty to use the address you are viewing.
 export const SITE_URL = "";
+
+// Shown on the policy pages so people can reach you about their data and orders. It will be public.
+export const CONTACT_EMAIL = "";

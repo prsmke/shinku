@@ -1,7 +1,8 @@
 import { html } from "../react.js";
 import { FONTS, PALETTES, safeUrl } from "../lib/themes.js";
 
-export default function ProfileView({ data, onSave }) {
+/** brand puts the Shinku S where the picture goes. Only the sample profile uses it. */
+export default function ProfileView({ data, onSave, brand }) {
   const c = PALETTES[data.palette];
   const t = data.template;
   const business = data.category === "business";
@@ -15,7 +16,9 @@ export default function ProfileView({ data, onSave }) {
     <div className="pv-body">
       <div className="pv-head">
         <div className="pv-photo" style=${{ background: c.accent, color: c.onAccent, boxShadow: `0 0 0 4px ${c.bg}, 0 12px 34px -12px ${c.accent}` }}>
-          ${data.photo ? html`<img src=${data.photo} alt=${data.name} />` : initials}
+          ${brand
+            ? html`<span role="img" aria-label="Shinku" className="pv-mark" style=${{ background: c.onAccent }}></span>`
+            : data.photo ? html`<img src=${data.photo} alt=${data.name} />` : initials}
         </div>
         <div className="pv-who">
           <h1>${data.name}</h1>

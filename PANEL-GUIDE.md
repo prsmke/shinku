@@ -4,7 +4,7 @@
 Shinku lets a person or business design an online page and an NFC card, pay once, and have the printed and encoded card shipped to their province.
 
 ## Demo script (about 7 minutes)
-1. **Home page.** Show the color buttons, then pick a province in "Price and shipping to your province". Open **Designs**, type a panel member's business name, upload a transparent PNG logo (have one ready), switch collections and colors, and press **Use this design**.
+1. **Home page.** (A nice opener: open **About** first and press **Tap the card**.) Show the color buttons, then pick a province in "Price and shipping to your province". Open **Designs**, type a panel member's business name, upload a transparent PNG logo (have one ready), switch collections and colors, and press **Use this design**.
 2. **Sign up** as a new customer and choose a category: Business, Personal portfolio or One social account.
 3. **Design the page.** Change template, palette and font. Add links. Save, then "View live".
 4. **Design the card.** Change style and text, or upload a design.
@@ -63,4 +63,6 @@ The 82 provinces and Metro Manila are grouped into 6 zones. Each zone has a stan
 
 **Why Supabase?** It gives a real PostgreSQL database and login system without running our own server, so the website itself can be hosted for free.
 
-**What are the limits?** No email confirmation at sign-up, no password reset screen, no automatic courier tracking, no PayMongo webhook or refunds, Philippine addresses only, and it needs an internet connection.
+**How do you handle privacy?** The footer has a Privacy Policy, Terms of Service, Cookie & Tracking Disclosure and Data Privacy page, and sign-up asks for agreement. The site uses no advertising or analytics trackers, and a card tap is saved with only the card and the time. The texts are our drafts based on what the site does and on the Data Privacy Act of 2012. A lawyer has not reviewed them.
+
+**What are the limits?** No email confirmation at sign-up, no password reset screen, no button to delete your own account, the sign-up agreement tick is not saved, no automatic courier tracking, no PayMongo webhook or refunds, Philippine addresses only, and it needs an internet connection.

@@ -38,6 +38,17 @@ Customers can upload their own logo on the **Designs** page or in the card desig
 
 If you ran `supabase/schema.sql` before the card designs and logo upload were added, **run it again**. Otherwise orders will not keep them.
 
+## About Us and policy pages
+
+**About us** (`#/about`) has a "Tap the card" demo, the five steps of a card, and a few numbers taken from the code. The footer links to it and to **Privacy Policy**, **Terms of Service**, **Cookie & Tracking Disclosure** and **Data Privacy**. Customers' live pages and the print sheet have no footer. People creating an account must tick that they agree. That tick is checked in the browser and is not saved in the database.
+
+Before you publish:
+
+1. Put a contact email in [`js/config.js`](js/config.js) as `CONTACT_EMAIL`. Until then the policy pages show a highlighted placeholder. The address will be public.
+2. Read every policy in [`js/lib/legal.js`](js/lib/legal.js) and change anything your shop will not do, especially the 7-day replacement, no refund for a change of mind once printing starts, and the age rule (18, or with a parent's permission).
+3. These texts are drafts. They have not been reviewed by a lawyer and do not by themselves make the shop compliant with the Data Privacy Act or register it with the National Privacy Commission.
+4. When the website starts collecting something new or uses a new service, update the texts and the `UPDATED` date.
+
 ## 1. Run it in VS Code
 
 1. Open this folder in VS Code (**File > Open Folder**).
@@ -174,7 +185,7 @@ A website like this runs entirely in the visitor's browser, so it is never trust
 ```
 index.html            the one page that loads everything
 css/styles.css        red and white design
-js/config.js          your Supabase and site addresses
+js/config.js          your Supabase and site addresses, contact email
 js/pages/             one file per screen
 js/components/        shared pieces (card, profile, menu)
 js/designs/           the card design collections

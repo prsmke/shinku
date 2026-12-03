@@ -16,6 +16,9 @@ import Admin from "./pages/Admin.js";
 import Settings from "./pages/Settings.js";
 import Print from "./pages/Print.js";
 import Public, { Tap } from "./pages/Public.js";
+import About from "./pages/About.js";
+import Legal from "./pages/Legal.js";
+import Footer from "./components/Footer.js";
 import Nav from "./components/Nav.js";
 import { Loading, NotFound, SetupNotice } from "./components/ui.js";
 
@@ -25,6 +28,8 @@ const decode = (v) => { try { return decodeURIComponent(v); } catch { return "";
 const ROUTES = [
   [/^$/, "all", () => html`<${Home} />`],
   [/^designs$/, "all", () => html`<${Designs} />`],
+  [/^about$/, "all", () => html`<${About} />`],
+  [/^(privacy|terms|cookies|data-privacy)$/, "all", ([page]) => html`<${Legal} key=${page} page=${page} />`],
   [/^login$/, "all", () => html`<${Auth} key="login" mode="login" />`],
   [/^signup$/, "all", () => html`<${Auth} key="signup" mode="signup" />`],
   [/^u\/([^/]+)$/, "all", ([slug]) => html`<${Public} key=${slug} slug=${decode(slug)} />`],
@@ -83,7 +88,9 @@ function App() {
       break;
     }
   }
-  return html`<${Session.Provider} value=${{ user, refresh }}>${view}<//>`;
+  // Customers' public pages and the print sheet stay clean.
+  const footer = !/^(u\/|c\/|admin\/print\/)/.test(route.path);
+  return html`<${Session.Provider} value=${{ user, refresh }}>${view}${footer && html`<${Footer} />`}<//>`;
 }
 
 createRoot(document.getElementById("root")).render(html`<${App} />`);

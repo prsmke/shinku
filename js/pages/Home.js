@@ -40,7 +40,7 @@ function Hero() {
   };
   return html`<div>
     <div className="hero-art">
-      <div className="phone hero-phone"><div inert=${true} className="phone-screen"><${ProfileView} data=${data} /></div></div>
+      <div className="phone hero-phone"><div inert=${true} className="phone-screen"><${ProfileView} data=${data} brand=${true} /></div></div>
       <div className="hero-card">
         <span className="ripple"></span>
         <div className="float"><${CardFace} design=${{ name: "Mike Tancontian", title: "Product Designer", company: "", style: l.style, layout: "classic", font: l.font, sample: true }} /></div>
@@ -130,6 +130,5 @@ export default function Home() {
         <${Link} to="/signup" className="btn btn-white">Start designing<//>
       </section>
     </main>
-    <footer className="footer"><img src="assets/shinku-word.png" alt="Shinku" height="14" /></footer>
   <//>`;
 }

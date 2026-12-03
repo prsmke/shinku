@@ -21,6 +21,7 @@ export default function Nav() {
           <${Link} to="/dashboard">Dashboard<//>
           <button className="btn btn-ghost btn-sm" onClick=${logout}>Log out</button>
         <//>` : html`<${Fragment}>
+          <${Link} to="/about">About<//>
           <${Link} to="/login">Log in<//>
           <${Link} to="/signup" className="btn btn-primary btn-sm">Get my card<//>
         <//>`}

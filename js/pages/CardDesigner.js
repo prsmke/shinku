@@ -81,6 +81,7 @@ function Checkout({ pageId, design, shop }) {
       </dl>
       ${usesLogo && logoOpaque && html`<p role="alert" className="logo-bad"><b>Check your logo.</b> It still has a background and will print as a box.</p>`}
       ${uploads && html`<label className="check"><input type="checkbox" checked=${rights} onChange=${(e) => setRightsFor(e.target.checked ? uploads : "")} />I made this design or have permission to print it, including any pictures, fonts and logos in it.</label>`}
+      <p className="muted xsmall">We use your delivery details to make and send your card. By ordering you agree to the <a className="strong-link" href="#/terms" target="_blank">Terms of Service</a>. See the <a className="strong-link" href="#/privacy" target="_blank">Privacy Policy</a>.</p>
       <${Message} state=${action} />
       <button className="btn btn-primary" disabled=${action.busy}>${action.busy ? "Placing order…" : "Place order"}</button>
     </section>

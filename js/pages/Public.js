@@ -20,7 +20,7 @@ export default function Public({ slug }) {
   if (!page) return html`<${NotFound} />`;
   if (direct) return html`<main className="center-screen"><p className="muted">Opening ${page.social.platform}…</p><a className="strong-link" href=${direct}>Continue</a></main>`;
   const onSave = page.category === "social" ? undefined : () => saveContact(page, slug, `${siteBase()}#/u/${slug}`);
-  return html`<main className="public"><${ProfileView} data=${viewData(page)} onSave=${onSave} /></main>`;
+  return html`<main className="public"><${ProfileView} data=${viewData(page)} onSave=${onSave} brand=${slug === "sample"} /></main>`;
 }
 
 /** The address on the chip and QR code: counts the tap, then shows the page. */

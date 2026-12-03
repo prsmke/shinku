@@ -11,6 +11,7 @@ export default function Auth({ mode }) {
   useTitle(isNew ? "Create your account" : "Log in");
   const [v, setV] = useState({ name: "", email: "", password: "" });
   const bind = (k) => ({ name: k, value: v[k], onChange: (e) => setV({ ...v, [k]: e.target.value }) });
+  const [agreed, setAgreed] = useState(false);
   const action = useAction();
   const { refresh } = useSession();
 
@@ -22,6 +23,7 @@ export default function Auth({ mode }) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
       if (isNew) {
         if (v.password.length < 8) throw new Error("Use a password of at least 8 characters.");
+        if (!agreed) throw new Error("Please agree to the Terms of Service and Privacy Policy.");
         await api.signUp(v.name.trim().slice(0, 60), email, v.password);
         await refresh();
         navigate("/new");
@@ -45,6 +47,10 @@ export default function Auth({ mode }) {
           ${isNew && html`<${Field} label="Full name"><input className="field" autoComplete="name" ...${bind("name")} /><//>`}
           <${Field} label="Email"><input className="field" type="email" autoComplete="email" ...${bind("email")} /><//>
           <${Field} label="Password"><input className="field" type="password" autoComplete=${isNew ? "new-password" : "current-password"} ...${bind("password")} /><//>
+          ${isNew && html`<label className="check">
+            <input type="checkbox" checked=${agreed} onChange=${(e) => setAgreed(e.target.checked)} />
+            <span>I agree to the <a className="strong-link" href="#/terms" target="_blank">Terms of Service</a> and <a className="strong-link" href="#/privacy" target="_blank">Privacy Policy</a>, and I consent to my information being used to run my account and orders.</span>
+          </label>`}
           <${Message} state=${action} />
           <button className="btn btn-primary" disabled=${action.busy}>${action.busy ? "Please wait…" : isNew ? "Create account" : "Log in"}</button>
         </form>
