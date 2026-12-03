@@ -34,7 +34,7 @@ function Hero() {
   const [i, setI] = useState(0);
   const l = LOOKS[i];
   const data = {
-    name: "Alex Rivera", headline: "Product designer", bio: "Calm products and street photography.", photo: "",
+    name: "Mike Tancontian", headline: "Product Designer", bio: "Calm, useful product design.", photo: "",
     template: l.template, palette: l.palette, font: l.font, skills: ["Branding", "UI design"], projects: [],
     links: [{ type: "Website", label: "My website", url: "example.com" }, { type: "Instagram", label: "Instagram", url: "instagram.com/example" }, { type: "LinkedIn", label: "LinkedIn", url: "linkedin.com/in/example" }],
   };
@@ -43,7 +43,7 @@ function Hero() {
       <div className="phone hero-phone"><div inert=${true} className="phone-screen"><${ProfileView} data=${data} /></div></div>
       <div className="hero-card">
         <span className="ripple"></span>
-        <div className="float"><${CardFace} design=${{ name: "Alex Rivera", title: "Product designer", company: "", style: l.style, layout: "classic", font: l.font, sample: true }} /></div>
+        <div className="float"><${CardFace} design=${{ name: "Mike Tancontian", title: "Product Designer", company: "", style: l.style, layout: "classic", font: l.font, sample: true }} /></div>
       </div>
     </div>
     <div className="swatches" role="group" aria-label="Try a look">
@@ -89,7 +89,7 @@ export default function Home() {
           <p className="lead muted">Build a portfolio or link page in your own colors, then carry it on a card. Update it anytime without reprinting.</p>
           <div className="row mt-lg">
             <${Link} to="/signup" className="btn btn-primary">Design my card<//>
-            <${Link} to="/u/alex" className="btn btn-ghost">See a live page<//>
+            <${Link} to="/u/sample" className="btn btn-ghost">See a live page<//>
           </div>
           <p className="muted small mt">${money(shop.price)} one time. Shipping from ${money(cheapest)}. No subscription.</p>
           <button className="linklike mt-sm" onClick=${toShipping}>Check the price for your province</button>

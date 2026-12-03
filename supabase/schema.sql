@@ -271,7 +271,7 @@ begin
   select trim(both '-' from left(trim(both '-' from regexp_replace(lower(name), '[^a-z0-9]+', '-', 'g')), 30)) into root from accounts where id = u;
   if root = '' then root := 'me'; end if;
   s := root;
-  while s = 'alex' or exists (select 1 from pages where slug = s) loop
+  while s = 'sample' or exists (select 1 from pages where slug = s) loop
     s := root || '-' || i; i := i + 1;
   end loop;
   insert into pages (user_id, slug, data) values (u, s, p_data) returning id into new_id;
@@ -284,7 +284,7 @@ declare u uuid := need_user(); s text := coalesce(p_slug, '');
 begin
   if not exists (select 1 from pages where id = p_id and user_id = u) then raise exception 'Page not found.'; end if;
   if s !~ '^[a-z0-9-]{2,30}(-[0-9]+)?$' then raise exception 'Your page address needs at least 2 letters or numbers.'; end if;
-  if s = 'alex' or exists (select 1 from pages where slug = s and id <> p_id) then raise exception '"%" is already taken.', s; end if;
+  if s = 'sample' or exists (select 1 from pages where slug = s and id <> p_id) then raise exception '"%" is already taken.', s; end if;
   perform check_page_data(p_data);
   update pages set slug = s, data = p_data where id = p_id;
   return s;

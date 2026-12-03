@@ -10,7 +10,7 @@ import { Loading, NotFound, useTitle } from "../components/ui.js";
 
 /** A customer's public page at #/u/name. */
 export default function Public({ slug }) {
-  const { data, error, loading } = useData(async () => (slug === "alex" ? { data: SAMPLE_PAGE } : api.publicPage(slug)), [slug]);
+  const { data, error, loading } = useData(async () => (slug === "sample" ? { data: SAMPLE_PAGE } : api.publicPage(slug)), [slug]);
   const page = data ? cleanPage(data.data) : null;
   const direct = page ? directUrl(page) : "";
   useTitle(page?.name ?? "");

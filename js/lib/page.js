@@ -98,19 +98,19 @@ export function saveContact(d, slug, pageUrl) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-// Shown at #/u/alex so "See a live page" works before anyone has signed up.
+// Shown at #/u/sample so "See a live page" works before anyone has signed up.
 export const SAMPLE_PAGE = {
-  category: "portfolio", name: "Alex Rivera", headline: "Product designer & photographer", photo: "",
-  bio: "I design calm, useful products and shoot street photography on weekends.",
+  category: "portfolio", name: "Mike Tancontian", headline: "Product Designer", photo: "",
+  bio: "I design calm, useful products that are easy to share.",
   template: "portfolio", palette: "crimson", font: "sora",
   links: [
     { type: "Website", label: "My website", url: "example.com" },
     { type: "Instagram", label: "Instagram", url: "instagram.com/example" },
-    { type: "Email", label: "Email me", url: "alex@example.com" },
+    { type: "Email", label: "Email me", url: "mike@example.com" },
   ],
-  skills: ["UI design", "Branding", "Photography", "Figma"],
+  skills: ["UI design", "Branding", "Product design", "Figma"],
   projects: [
-    { title: "Harbor banking app", description: "A simpler way to track savings goals.", url: "example.com/harbor" },
-    { title: "Night Market", description: "A photo series across five cities.", url: "" },
+    { title: "Shinku NFC cards", description: "One tap on a card opens your own page.", url: "" },
+    { title: "Card design collections", description: "Geometric, Tribal, Minimal and Japanese card designs.", url: "" },
   ],
 };
