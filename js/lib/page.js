@@ -1,0 +1,116 @@
+// Rules for a customer's page: starting content, checks before saving, and cleaning before showing.
+import { CATEGORIES, PLATFORMS, socialUrl } from "./categories.js";
+import { FONTS, LINK_TYPES, PALETTES, TEMPLATES, safeUrl } from "./themes.js";
+
+const text = (v, max) => String(v ?? "").trim().slice(0, max);
+const raw = (v, max) => String(v ?? "").slice(0, max);
+const pick = (set, v, fallback) => (typeof v === "string" && Object.hasOwn(set, v) ? v : fallback);
+const list = (v) => (Array.isArray(v) ? v : []);
+const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+
+export const slugify = (v) =>
+  String(v).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30).replace(/-+$/, "");
+
+export function newPage(name, category) {
+  const business = category === "business";
+  return {
+    category, name,
+    headline: business ? "What your business does" : category === "social" ? "Follow me" : "Your headline",
+    bio: business ? "Tell customers about your business." : "Tell people who you are and what you do.",
+    photo: "", template: business ? "banner" : "spotlight", palette: "crimson", font: "sora", links: [], skills: [], projects: [],
+    ...(category === "social" ? { social: { platform: "Instagram", url: "" } } : {}),
+  };
+}
+
+/**
+ * Makes stored data safe to display, whatever is in it.
+ * While editing, pass keepEmpty so half-typed rows are not removed.
+ */
+export function cleanPage(d = {}) {
+  const photo = String(d.photo ?? "");
+  return {
+    category: pick(CATEGORIES, d.category, "portfolio"),
+    social: { platform: pick(PLATFORMS, d.social?.platform, "Instagram"), url: raw(d.social?.url, 300) },
+    name: raw(d.name, 60),
+    headline: raw(d.headline, 90),
+    bio: raw(d.bio, 500),
+    photo: PHOTO.test(photo) && photo.length <= 400_000 ? photo : "",
+    template: pick(TEMPLATES, d.template, "spotlight"),
+    palette: pick(PALETTES, d.palette, "crimson"),
+    font: pick(FONTS, d.font, "sora"),
+    links: list(d.links).slice(0, 12).map((l) => ({ type: LINK_TYPES.includes(l?.type) ? l.type : "Other", label: raw(l?.label, 40), url: raw(l?.url, 300) })),
+    skills: list(d.skills).map((x) => text(x, 30)).filter(Boolean).slice(0, 20),
+    projects: list(d.projects).slice(0, 8).map((p) => ({ title: raw(p?.title, 60), description: raw(p?.description, 200), url: raw(p?.url, 300) })),
+  };
+}
+
+/** Returns the page ready to save, or throws a message the customer can act on. */
+export function checkPage(d, fallbackName) {
+  if (d.photo && !cleanPage(d).photo) throw new Error("That photo is too large. Try another one.");
+  const clean = cleanPage(d);
+  clean.name = clean.name.trim() || fallbackName;
+  clean.headline = clean.headline.trim();
+  clean.bio = clean.bio.trim();
+  clean.social.url = clean.social.url.trim();
+  clean.links = clean.links.map((l) => ({ type: l.type, label: l.label.trim() || l.type, url: l.url.trim() })).filter((l) => l.url);
+  clean.projects = clean.projects.map((p) => ({ title: p.title.trim(), description: p.description.trim(), url: p.url.trim() })).filter((p) => p.title);
+  const bad = clean.links.find((l) => !safeUrl(l.type, l.url));
+  if (bad) throw new Error(`Check the address for "${bad.label}".`);
+  const badProject = clean.projects.find((p) => p.url && !safeUrl("Website", p.url));
+  if (badProject) throw new Error(`Check the link for the project "${badProject.title}".`);
+  const { platform, url } = clean.social;
+  if (clean.category === "social" && !socialUrl(platform, url)) {
+    throw new Error(platform === "Other" ? "Enter the full link to your account." : `Enter your ${platform} link${PLATFORMS[platform].base ? " or username" : ""}.`);
+  }
+  return clean;
+}
+
+/** Where a tap goes straight to, for single-account cards on a known platform. */
+export function directUrl(d) {
+  if (d.category !== "social" || !d.social || d.social.platform === "Other") return "";
+  return socialUrl(d.social.platform, d.social.url);
+}
+
+/** What the public page shows. Single-account pages show only that account. */
+export function viewData(d) {
+  if (d.category !== "social") return d;
+  const url = socialUrl(d.social.platform, d.social.url);
+  const label = d.social.platform === "Other" ? "Visit my account" : `Visit my ${d.social.platform}`;
+  return { ...d, bio: "", skills: [], projects: [], links: url ? [{ type: d.social.platform, label, url }] : [] };
+}
+
+const esc = (v) => v.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+
+/** Downloads the page owner as a phone contact. */
+export function saveContact(d, slug, pageUrl) {
+  const lines = ["BEGIN:VCARD", "VERSION:3.0", `FN:${esc(d.name)}`, `TITLE:${esc(d.headline)}`, `NOTE:${esc(d.bio)}`, `URL:${pageUrl}`];
+  for (const l of d.links) {
+    const href = safeUrl(l.type, l.url);
+    if (href.startsWith("mailto:")) lines.push(`EMAIL:${esc(href.slice(7))}`);
+    else if (href.startsWith("tel:")) lines.push(`TEL:${href.slice(4)}`);
+    else if (href) lines.push(`URL:${href}`);
+  }
+  lines.push("END:VCARD");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/vcard" }));
+  a.download = `${slug}.vcf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Shown at #/u/alex so "See a live page" works before anyone has signed up.
+export const SAMPLE_PAGE = {
+  category: "portfolio", name: "Alex Rivera", headline: "Product designer & photographer", photo: "",
+  bio: "I design calm, useful products and shoot street photography on weekends.",
+  template: "portfolio", palette: "crimson", font: "sora",
+  links: [
+    { type: "Website", label: "My website", url: "example.com" },
+    { type: "Instagram", label: "Instagram", url: "instagram.com/example" },
+    { type: "Email", label: "Email me", url: "alex@example.com" },
+  ],
+  skills: ["UI design", "Branding", "Photography", "Figma"],
+  projects: [
+    { title: "Harbor banking app", description: "A simpler way to track savings goals.", url: "example.com/harbor" },
+    { title: "Night Market", description: "A photo series across five cities.", url: "" },
+  ],
+};

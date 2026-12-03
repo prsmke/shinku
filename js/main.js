@@ -1,0 +1,89 @@
+import { createRoot } from "react-dom/client";
+import { Fragment, html, useCallback, useEffect, useState } from "./react.js";
+import { navigate, useRoute } from "./router.js";
+import { Session } from "./session.js";
+import { configured, supabase } from "./supabase.js";
+import { api } from "./api.js";
+import Home from "./pages/Home.js";
+import Designs from "./pages/Designs.js";
+import Auth from "./pages/Auth.js";
+import New from "./pages/New.js";
+import Editor from "./pages/Editor.js";
+import CardDesigner from "./pages/CardDesigner.js";
+import Dashboard from "./pages/Dashboard.js";
+import Order from "./pages/Order.js";
+import Admin from "./pages/Admin.js";
+import Settings from "./pages/Settings.js";
+import Print from "./pages/Print.js";
+import Public, { Tap } from "./pages/Public.js";
+import Nav from "./components/Nav.js";
+import { Loading, NotFound, SetupNotice } from "./components/ui.js";
+
+const decode = (v) => { try { return decodeURIComponent(v); } catch { return ""; } };
+
+// [pattern, who may open it, what to show]. The database enforces the same rules.
+const ROUTES = [
+  [/^$/, "all", () => html`<${Home} />`],
+  [/^designs$/, "all", () => html`<${Designs} />`],
+  [/^login$/, "all", () => html`<${Auth} key="login" mode="login" />`],
+  [/^signup$/, "all", () => html`<${Auth} key="signup" mode="signup" />`],
+  [/^u\/([^/]+)$/, "all", ([slug]) => html`<${Public} key=${slug} slug=${decode(slug)} />`],
+  [/^c\/([^/]+)$/, "all", ([code]) => html`<${Tap} key=${code} code=${decode(code)} />`],
+  [/^new$/, "user", () => html`<${New} />`],
+  [/^dashboard$/, "user", () => html`<${Dashboard} />`],
+  [/^editor\/(\d{1,15})$/, "user", ([id]) => html`<${Editor} key=${id} id=${Number(id)} />`],
+  [/^card\/(\d{1,15})$/, "user", ([id]) => html`<${CardDesigner} key=${id} id=${Number(id)} />`],
+  [/^orders\/(\d{1,15})$/, "user", ([id], query) => html`<${Order} key=${id} id=${Number(id)} query=${query} />`],
+  [/^admin$/, "admin", () => html`<${Admin} />`],
+  [/^admin\/settings$/, "admin", () => html`<${Settings} />`],
+  [/^admin\/print\/(\d{1,15})$/, "admin", ([id]) => html`<${Print} key=${id} id=${Number(id)} />`],
+];
+
+function Guard({ need, user, children }) {
+  useEffect(() => { if (need !== "all" && configured && user === null) navigate("/login", true); }, [need, user]);
+  if (need === "all") return children;
+  if (!configured) return html`<${Fragment}><${Nav} /><${SetupNotice} /><//>`;
+  if (!user) return html`<${Loading} />`;
+  if (need === "admin" && !user.admin) return html`<${NotFound} />`;
+  return children;
+}
+
+function App() {
+  const route = useRoute();
+  const [user, setUser] = useState(configured ? undefined : null);
+
+  const refresh = useCallback(async () => {
+    if (!configured) return null;
+    let me = null;
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) me = await api.me();
+    } catch (e) {
+      console.error(e);
+    }
+    setUser(me);
+    return me;
+  }, []);
+
+  useEffect(() => {
+    if (!configured) return undefined;
+    refresh();
+    // Supabase asks that no other calls are made inside this callback, hence the timeout.
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") setTimeout(refresh, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [refresh]);
+
+  let view = html`<${NotFound} />`;
+  for (const [pattern, need, show] of ROUTES) {
+    const match = route.path.match(pattern);
+    if (match) {
+      view = html`<${Guard} key=${route.path} need=${need} user=${user}>${show(match.slice(1), route.query)}<//>`;
+      break;
+    }
+  }
+  return html`<${Session.Provider} value=${{ user, refresh }}>${view}<//>`;
+}
+
+createRoot(document.getElementById("root")).render(html`<${App} />`);

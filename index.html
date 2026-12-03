@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shinku — your portfolio, one tap away</title>
+  <meta name="description" content="Design your own portfolio or link page, print it on an NFC card and share it with one tap.">
+  <meta name="theme-color" content="#a80a0f">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/apple-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- crossorigin lets the card PNG download copy these fonts into the picture. -->
+  <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;600;700&family=Playfair+Display:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&family=Poppins:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- The libraries load from esm.sh, so there is nothing to install or build. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?deps=react@19.3.1",
+        "htm": "https://esm.sh/htm@3.1.1",
+        "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.119.2",
+        "qrcode": "https://esm.sh/qrcode@1.5.4",
+        "modern-screenshot": "https://esm.sh/modern-screenshot@4.7.0"
+      }
+    }
+  </script>
+  <script>
+    function showBootError(message) {
+      var box = document.getElementById("boot");
+      if (box) box.textContent = message;
+    }
+    window.addEventListener("DOMContentLoaded", function () {
+      if (location.protocol === "file:") {
+        showBootError("Open this project with a local web server. In VS Code, right-click index.html and choose Open with Live Server.");
+      }
+    });
+  </script>
+</head>
+<body>
+  <div id="root"><p id="boot" class="center-screen">Loading Shinku…</p></div>
+  <noscript><p class="center-screen">Shinku needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/main.js" onerror="showBootError('Shinku could not load. Check your internet connection, then refresh the page.')"></script>
+</body>
+</html>

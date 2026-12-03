@@ -1,0 +1,155 @@
+import { Fragment, html, useState } from "../react.js";
+import { Link } from "../router.js";
+import { api } from "../api.js";
+import { useAction, useData } from "../lib/hooks.js";
+import { CATEGORIES, PLATFORMS } from "../lib/categories.js";
+import { checkPage, cleanPage, directUrl, slugify, viewData } from "../lib/page.js";
+import { resizePhoto } from "../lib/images.js";
+import { FONTS, LINK_TYPES, PALETTES, TEMPLATES } from "../lib/themes.js";
+import { useSession } from "../session.js";
+import ProfileView from "../components/ProfileView.js";
+import Nav from "../components/Nav.js";
+import { Choice, Field, Loading, Message, NotFound, useTitle } from "../components/ui.js";
+
+function EditorForm({ id, page }) {
+  const { user } = useSession();
+  const [d, setD] = useState(() => cleanPage(page.data));
+  const [slug, setSlug] = useState(page.slug);
+  const [live, setLive] = useState(page.slug);
+  const [skills, setSkills] = useState(() => cleanPage(page.data).skills.join(", "));
+  const [dirty, setDirty] = useState(false);
+  const action = useAction();
+
+  const set = (p) => { setD((x) => ({ ...x, ...p })); setDirty(true); action.clear(); };
+  const view = { ...d, skills: skills.split(",").map((s) => s.trim()).filter(Boolean) };
+  const save = () => action.run(async () => {
+    const wanted = slugify(slug);
+    if (wanted.length < 2) throw new Error("Your page address needs at least 2 letters or numbers.");
+    const clean = checkPage(view, user.name);
+    const saved = await api.savePage(id, wanted, clean);
+    setD(clean); setSkills(clean.skills.join(", ")); setSlug(saved); setLive(saved); setDirty(false);
+    return "Saved. Your page is live.";
+  });
+
+  const business = d.category === "business";
+  const isSocial = d.category === "social";
+  const social = d.social;
+  const direct = isSocial && social.platform !== "Other";
+  const target = directUrl(view);
+  const editLink = (i, p) => set({ links: d.links.map((l, n) => (n === i ? { ...l, ...p } : l)) });
+  const editProject = (i, p) => set({ projects: d.projects.map((l, n) => (n === i ? { ...l, ...p } : l)) });
+  const moveUp = (i) => { const a = [...d.links]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; set({ links: a }); };
+  const photo = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try { set({ photo: await resizePhoto(f) }); } catch { action.fail("That file is not a readable image."); }
+  };
+  const text = (key, max) => ({ className: "field", maxLength: max, value: d[key], onChange: (e) => set({ [key]: e.target.value }) });
+  const address = html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">#/u/</span>
+    <input className="field" maxLength="30" value=${slug} onChange=${(e) => { setSlug(e.target.value); setDirty(true); }} /></span><//>`;
+
+  return html`<main className="wrap editor">
+    <div className="stack min0">
+      <h1>Design your page</h1>
+
+      <section className="panel stack">
+        <h2 className="h3">What is this card for?</h2>
+        <div className="grid g3">
+          ${Object.entries(CATEGORIES).map(([k, c]) => html`<${Choice} key=${k} pressed=${d.category === k} onClick=${() => set({ category: k })}><b>${c.name}</b><small className="muted">${c.note}</small><//>`)}
+        </div>
+      </section>
+
+      ${isSocial && html`<section className="panel stack">
+        <h2 className="h3">Which account should a tap open?</h2>
+        <div className="grid g3 keep">
+          ${Object.keys(PLATFORMS).map((k) => html`<${Choice} key=${k} pressed=${social.platform === k} onClick=${() => set({ social: { ...social, platform: k } })}>${k}<//>`)}
+        </div>
+        <${Field} label=${PLATFORMS[social.platform].base ? "Profile link or username" : "Profile link"}>
+          <input className="field" maxLength="300" placeholder=${PLATFORMS[social.platform].base ? "@yourname or https://…" : "https://…"} value=${social.url} onChange=${(e) => set({ social: { ...social, url: e.target.value } })} />
+        <//>
+        <${Field} label="Your name"><input ...${text("name", 60)} /><//>
+        ${address}
+      </section>`}
+
+      ${!direct && html`<section className="panel stack">
+        <h2 className="h3">Template</h2>
+        <div className="grid g3">${Object.entries(TEMPLATES).map(([k, t]) => html`<${Choice} key=${k} pressed=${d.template === k} onClick=${() => set({ template: k })}><b>${t.name}</b><small className="muted">${t.note}</small><//>`)}</div>
+        <h2 className="h3">Color palette</h2>
+        <div className="grid g3 keep2">${Object.entries(PALETTES).map(([k, p]) => html`<${Choice} key=${k} pressed=${d.palette === k} onClick=${() => set({ palette: k })}>
+          <span className="dots">${[p.bg, p.surface, p.accent, p.text].map((c, i) => html`<i key=${i} style=${{ background: c }}></i>`)}</span><span>${p.name}</span><//>`)}</div>
+        <h2 className="h3">Font</h2>
+        <div className="grid g3 keep2">${Object.entries(FONTS).map(([k, f]) => html`<${Choice} key=${k} pressed=${d.font === k} onClick=${() => set({ font: k })} style=${{ fontFamily: f.family }}><span className="aa">Aa</span><span>${f.name}</span><//>`)}</div>
+      </section>`}
+
+      ${!isSocial && html`<${Fragment}>
+        <section className="panel stack">
+          <h2 className="h3">${business ? "About your business" : "About you"}</h2>
+          <div className="row">
+            <label className="btn btn-ghost btn-sm">${business ? "Upload logo" : "Upload photo"}<input type="file" accept="image/*" className="sr-only" onChange=${photo} /></label>
+            ${d.photo && html`<button type="button" className="linklike" onClick=${() => set({ photo: "" })}>Remove picture</button>`}
+          </div>
+          <${Field} label=${business ? "Business name" : "Name"}><input ...${text("name", 60)} /><//>
+          <${Field} label=${business ? "What your business does" : "Headline"}><input ...${text("headline", 90)} /><//>
+          <${Field} label=${business ? "About the business" : "Bio"}><textarea rows="3" ...${text("bio", 500)}></textarea><//>
+          <${Field} label=${`${business ? "Services" : "Skills"}, separated by commas`}><input className="field" value=${skills} onChange=${(e) => { setSkills(e.target.value); setDirty(true); }} /><//>
+          ${address}
+        </section>
+
+        <section className="panel stack">
+          <h2 className="h3">Links and accounts</h2>
+          ${d.links.map((l, i) => html`<div key=${i} className="item item-link">
+            <select aria-label="Link type" className="field" value=${l.type} onChange=${(e) => editLink(i, { type: e.target.value })}>${LINK_TYPES.map((t) => html`<option key=${t} value=${t}>${t}</option>`)}</select>
+            <input aria-label="Link label" className="field" placeholder="Label" value=${l.label} onChange=${(e) => editLink(i, { label: e.target.value })} />
+            <input aria-label="Link address" className="field span" placeholder=${l.type === "Email" ? "you@example.com" : l.type === "Phone" ? "Phone number" : "https://…"} value=${l.url} onChange=${(e) => editLink(i, { url: e.target.value })} />
+            <div className="row span">
+              ${i > 0 && html`<button type="button" className="linklike" onClick=${() => moveUp(i)}>Move up</button>`}
+              <button type="button" className="linklike" onClick=${() => set({ links: d.links.filter((_, n) => n !== i) })}>Remove</button>
+            </div>
+          </div>`)}
+          ${d.links.length < 12 && html`<button type="button" className="btn btn-ghost" onClick=${() => set({ links: [...d.links, { type: "Website", label: "", url: "" }] })}>Add link</button>`}
+        </section>
+
+        <section className="panel stack">
+          <h2 className="h3">${business ? "Products and offers" : "Projects"}</h2>
+          ${d.projects.map((p, i) => html`<div key=${i} className="item">
+            <input aria-label="Project title" className="field" placeholder="Name" value=${p.title} onChange=${(e) => editProject(i, { title: e.target.value })} />
+            <input aria-label="Project description" className="field" placeholder="Short description" value=${p.description} onChange=${(e) => editProject(i, { description: e.target.value })} />
+            <input aria-label="Project link" className="field" placeholder="Link (optional)" value=${p.url} onChange=${(e) => editProject(i, { url: e.target.value })} />
+            <button type="button" className="linklike start" onClick=${() => set({ projects: d.projects.filter((_, n) => n !== i) })}>Remove</button>
+          </div>`)}
+          ${d.projects.length < 8 && html`<button type="button" className="btn btn-ghost" onClick=${() => set({ projects: [...d.projects, { title: "", description: "", url: "" }] })}>${business ? "Add product" : "Add project"}</button>`}
+        </section>
+      <//>`}
+    </div>
+
+    <aside className="preview">
+      <div className="phone editor-phone">
+        <div className="phone-screen scroll">
+          ${direct ? html`<div className="direct">
+            <p className="gradient-text big">${social.platform}</p>
+            <p className="muted small">A tap opens your account directly.</p>
+            <p className="xsmall break">${target || "Add your link to see it here."}</p>
+            ${target && html`<a href=${target} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Test the link</a>`}
+          </div>` : html`<${ProfileView} data=${viewData({ ...view, name: view.name || "Your Name" })} />`}
+        </div>
+      </div>
+      <div className="save-bar">
+        <${Message} state=${action} />
+        <button className="btn btn-primary" onClick=${save} disabled=${action.busy}>${action.busy ? "Saving…" : "Save page"}</button>
+        <div className="grid g2 keep">
+          <a href=${`#/u/${live}`} target="_blank" className="btn btn-ghost btn-sm">View live</a>
+          ${dirty ? html`<button className="btn btn-ghost btn-sm" onClick=${() => action.fail("Save your page first.")}>Design card →</button>`
+            : html`<${Link} to=${`/card/${id}`} className="btn btn-ghost btn-sm">Design card →<//>`}
+        </div>
+      </div>
+    </aside>
+  </main>`;
+}
+
+export default function Editor({ id }) {
+  useTitle("Design your page");
+  const { data, error, loading } = useData(() => api.myPage(id), [id]);
+  if (loading || error) return html`<${Fragment}><${Nav} /><${Loading} error=${error} /><//>`;
+  if (!data) return html`<${NotFound} />`;
+  return html`<${Fragment}><${Nav} /><${EditorForm} id=${id} page=${data} /><//>`;
+}

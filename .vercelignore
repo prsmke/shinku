@@ -1,0 +1,6 @@
+# Upload only the website to Vercel. Everything else (database scripts, notes, editor files) stays on this computer.
+/*
+!index.html
+!assets
+!css
+!js
