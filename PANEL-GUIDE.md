@@ -10,10 +10,11 @@ Shinku lets a person or business design an online page and an NFC card, pay once
 4. **Design the card.** Change style and text, or upload a design.
 5. **Checkout.** Choose a province and watch the fee change. Pick GCash and place the order.
 6. **Pay.** Press the simulate button and say clearly that it is a simulation.
-7. **Admin.** Log in as the owner. Show the order, open the print sheet and press **Download card (2 PNG files)** to get the front and the back, then show the chip link. Move the order to shipped with a tracking number.
-8. **Pricing.** Change one shipping fee and show that the home page follows.
-9. **Real tap.** Tap an encoded card with a phone.
-10. **Lost card.** On the customer dashboard, turn the card off and tap it again.
+7. **Admin.** Log in as the owner. Show the order, open **Download card (PNG or PDF)** and press **Download card (2 PNG files)** or **Save as PDF** to get the front and the back, then show the chip link. Move the order to shipped with a tracking number.
+8. **Users.** Open **Users**, press **Manage** on the demo customer, suspend them and show that their page stops opening, then **Lift suspension**.
+9. **Pricing.** Change one shipping fee and show that the home page follows.
+10. **Real tap.** Tap an encoded card with a phone.
+11. **Lost card.** On the customer dashboard, turn the card off and tap it again.
 
 Prepare two browsers (or one normal and one private window) so customer and owner stay logged in. Practice the whole script on the real, online site the day before. A free Supabase project pauses after a period without use, so open it that day. Keep a video of a working tap as a backup, and check the venue's internet.
 
@@ -58,6 +59,8 @@ The 82 provinces and Metro Manila are grouped into 6 zones. Each zone has a stan
 **Do you store card numbers?** No. With PayMongo, card and wallet details are typed on PayMongo's page. In demo mode nothing is asked.
 
 **Are the payments real?** Cash on Delivery and manual transfer are real processes. Online checkout needs a PayMongo account. Without one it is a labelled simulation.
+
+**Can the owner manage customers?** Yes, on the Users page: see an account's pages, cards and orders, correct a name, give or remove the admin role, suspend, or delete. The database checks that the caller is an admin, and an admin cannot suspend or delete their own account.
 
 **What if the card is lost?** The owner of the card turns it off in the dashboard.
 

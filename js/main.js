@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard.js";
 import Order from "./pages/Order.js";
 import Admin from "./pages/Admin.js";
 import Settings from "./pages/Settings.js";
+import Users from "./pages/Users.js";
 import Print from "./pages/Print.js";
 import Public, { Tap } from "./pages/Public.js";
 import About from "./pages/About.js";
@@ -21,6 +22,7 @@ import Legal from "./pages/Legal.js";
 import Footer from "./components/Footer.js";
 import Nav from "./components/Nav.js";
 import { Loading, NotFound, SetupNotice } from "./components/ui.js";
+import Suspended from "./components/Suspended.js";
 
 const decode = (v) => { try { return decodeURIComponent(v); } catch { return ""; } };
 
@@ -41,6 +43,7 @@ const ROUTES = [
   [/^orders\/(\d{1,15})$/, "user", ([id], query) => html`<${Order} key=${id} id=${Number(id)} query=${query} />`],
   [/^admin$/, "admin", () => html`<${Admin} />`],
   [/^admin\/settings$/, "admin", () => html`<${Settings} />`],
+  [/^admin\/users$/, "admin", () => html`<${Users} />`],
   [/^admin\/print\/(\d{1,15})$/, "admin", ([id]) => html`<${Print} key=${id} id=${Number(id)} />`],
 ];
 
@@ -49,6 +52,7 @@ function Guard({ need, user, children }) {
   if (need === "all") return children;
   if (!configured) return html`<${Fragment}><${Nav} /><${SetupNotice} /><//>`;
   if (!user) return html`<${Loading} />`;
+  if (user.blocked) return html`<${Suspended} />`;
   if (need === "admin" && !user.admin) return html`<${NotFound} />`;
   return children;
 }
@@ -88,7 +92,7 @@ function App() {
       break;
     }
   }
-  // Customers' public pages and the print sheet stay clean.
+  // Customers' public pages and the card files screen stay clean.
   const footer = !/^(u\/|c\/|admin\/print\/)/.test(route.path);
   return html`<${Session.Provider} value=${{ user, refresh }}>${view}${footer && html`<${Footer} />`}<//>`;
 }

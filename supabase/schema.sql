@@ -15,6 +15,9 @@ create table if not exists public.accounts (
   created_at timestamptz not null default now()
 );
 
+-- A suspended account cannot change anything, and its pages and cards go offline.
+alter table public.accounts add column if not exists blocked boolean not null default false;
+
 create table if not exists public.pages (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.accounts(id) on delete cascade,
@@ -136,12 +139,15 @@ begin
   if u is null or not exists (select 1 from accounts where id = u) then
     raise exception 'Log in first.';
   end if;
+  if exists (select 1 from accounts where id = u and blocked) then
+    raise exception 'This account is suspended. Contact the shop.';
+  end if;
   return u;
 end $$;
 
 create or replace function public.is_admin() returns boolean
 language sql security definer set search_path = public stable as $$
-  select coalesce((select is_admin from accounts where id = auth.uid()), false)
+  select coalesce((select is_admin and not blocked from accounts where id = auth.uid()), false)
 $$;
 
 create or replace function public.need_admin() returns void
@@ -229,7 +235,8 @@ $$;
 
 create or replace function public.public_page(p_slug text) returns jsonb
 language sql security definer set search_path = public stable as $$
-  select jsonb_build_object('slug', slug, 'data', data) from pages where slug = p_slug and published
+  select jsonb_build_object('slug', p.slug, 'data', p.data) from pages p join accounts a on a.id = p.user_id
+  where p.slug = p_slug and p.published and not a.blocked
 $$;
 
 -- The address written to the NFC chip and the QR code ends here.
@@ -237,8 +244,9 @@ create or replace function public.tap_card(p_code text) returns text
 language plpgsql security definer set search_path = public as $$
 declare c record;
 begin
-  select cards.id, pages.slug into c from cards join pages on pages.id = cards.page_id
-  where cards.code = p_code and cards.active;
+  select cards.id, pages.slug into c from cards
+    join pages on pages.id = cards.page_id join accounts on accounts.id = cards.user_id
+  where cards.code = p_code and cards.active and not accounts.blocked;
   if not found then return null; end if;
   insert into taps (card_id) values (c.id);
   return c.slug;
@@ -248,7 +256,8 @@ end $$;
 
 create or replace function public.me() returns jsonb
 language sql security definer set search_path = public stable as $$
-  select jsonb_build_object('id', id, 'name', name, 'email', email, 'admin', is_admin) from accounts where id = auth.uid()
+  select jsonb_build_object('id', id, 'name', name, 'email', email, 'admin', is_admin and not blocked, 'blocked', blocked)
+  from accounts where id = auth.uid()
 $$;
 
 create or replace function public.my_pages() returns jsonb
@@ -553,6 +562,98 @@ begin
   end if;
 end $$;
 
+-- Shop admin: user management -------------------------------------------------
+
+-- Internal. "busy_orders" are orders already paid for or being made, which stop an account from being deleted.
+create or replace function public.user_json(a public.accounts) returns jsonb
+language sql security definer set search_path = public stable as $$
+  select jsonb_build_object(
+    'id', a.id, 'name', a.name, 'email', a.email, 'admin', a.is_admin, 'blocked', a.blocked,
+    'created_at', a.created_at, 'me', a.id = auth.uid(),
+    'pages', (select count(*) from pages where user_id = a.id),
+    'cards', (select count(*) from cards where user_id = a.id),
+    'orders', (select count(*) from orders where user_id = a.id),
+    'busy_orders', (select count(*) from orders where user_id = a.id and status not in ('delivered','cancelled')
+                    and (status <> 'placed' or payment_status <> 'unpaid')),
+    'paid', (select coalesce(sum(amount), 0) from orders where user_id = a.id and payment_status = 'paid' and pay_mode <> 'demo'))
+$$;
+
+-- Internal. The account an admin is about to change: never their own, so the shop always keeps an admin.
+create or replace function public.other_account(p_id uuid) returns public.accounts
+language plpgsql security definer set search_path = public as $$
+declare a accounts;
+begin
+  perform need_admin();
+  select * into a from accounts where id = p_id for update;
+  if not found then raise exception 'User not found.'; end if;
+  if p_id = auth.uid() then raise exception 'You cannot do this to your own account.'; end if;
+  return a;
+end $$;
+
+create or replace function public.admin_users() returns jsonb
+language plpgsql security definer set search_path = public stable as $$
+begin
+  perform need_admin();
+  return (select coalesce(jsonb_agg(user_json(a) order by a.created_at desc), '[]'::jsonb) from accounts a);
+end $$;
+
+create or replace function public.admin_user(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public stable as $$
+declare a accounts;
+begin
+  perform need_admin();
+  select * into a from accounts where id = p_id;
+  if not found then return null; end if;
+  return user_json(a) || jsonb_build_object(
+    'page_list', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'slug', slug, 'name', data->>'name') order by id), '[]'::jsonb)
+                  from pages where user_id = p_id),
+    'card_list', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'name', c.design->>'name', 'active', c.active, 'slug', p.slug,
+                    'taps', (select count(*) from taps t where t.card_id = c.id)) order by c.id desc), '[]'::jsonb)
+                  from cards c join pages p on p.id = c.page_id where c.user_id = p_id),
+    'order_list', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'amount', amount, 'status', status,
+                    'payment_status', payment_status, 'created_at', created_at) order by id desc), '[]'::jsonb)
+                   from orders where user_id = p_id));
+end $$;
+
+create or replace function public.admin_rename_user(p_id uuid, p_name text) returns void
+language plpgsql security definer set search_path = public as $$
+declare n text := left(trim(coalesce(p_name, '')), 60);
+begin
+  perform need_admin();
+  if n = '' then raise exception 'Enter a name.'; end if;
+  update accounts set name = n where id = p_id;
+  if not found then raise exception 'User not found.'; end if;
+end $$;
+
+create or replace function public.admin_set_admin(p_id uuid, p_admin boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare a accounts := other_account(p_id);
+begin
+  if p_admin and a.blocked then raise exception 'Lift the suspension first.'; end if;
+  update accounts set is_admin = coalesce(p_admin, false) where id = p_id;
+end $$;
+
+create or replace function public.admin_set_blocked(p_id uuid, p_blocked boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare a accounts := other_account(p_id);
+begin
+  if p_blocked and a.is_admin then raise exception 'Remove the admin role first.'; end if;
+  update accounts set blocked = coalesce(p_blocked, false) where id = p_id;
+end $$;
+
+-- Permanent: the login, pages, cards, taps and order records of the account all go.
+create or replace function public.admin_delete_user(p_id uuid, p_email text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a accounts := other_account(p_id);
+begin
+  if a.is_admin then raise exception 'Remove the admin role first.'; end if;
+  if lower(trim(coalesce(p_email, ''))) <> lower(a.email) then raise exception 'Type the account email to confirm.'; end if;
+  if (user_json(a)->>'busy_orders')::int > 0 then
+    raise exception 'This account has orders that are paid for or being made. Finish them first.';
+  end if;
+  delete from auth.users where id = p_id;
+end $$;
+
 -- Who may call what ----------------------------------------------------------
 
 do $$
@@ -564,13 +665,15 @@ begin
       'handle_new_user','need_user','is_admin','need_admin','setting','card_price','pay_mode_for','add_event','mark_paid','order_json',
       'own_order','check_page_data','shop_info','public_page','tap_card','me','my_pages','my_page','create_page','save_page','my_cards',
       'toggle_card','place_order','my_orders','order_detail','simulate_payment','submit_reference','cancel_order','admin_orders',
-      'review_payment','update_order','admin_settings','save_shop','save_rates'])
+      'review_payment','update_order','admin_settings','save_shop','save_rates',
+      'user_json','other_account','admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user'])
   loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.name in ('shop_info','public_page','tap_card') then
       execute format('grant execute on function %s to anon, authenticated', f.sig);
     elsif f.name in ('me','my_pages','my_page','create_page','save_page','my_cards','toggle_card','place_order','my_orders','order_detail',
-                     'simulate_payment','submit_reference','cancel_order','admin_orders','review_payment','update_order','admin_settings','save_shop','save_rates') then
+                     'simulate_payment','submit_reference','cancel_order','admin_orders','review_payment','update_order','admin_settings','save_shop','save_rates',
+                     'admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user') then
       execute format('grant execute on function %s to authenticated', f.sig);
     elsif f.name = 'mark_paid' then
       execute format('grant execute on function %s to service_role', f.sig);

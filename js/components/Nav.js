@@ -13,10 +13,11 @@ export default function Nav() {
         <img src="assets/shinku-mark.png" alt="" width="448" height="343" className="brand-mark" />
         <img src="assets/shinku-word.png" alt="Shinku" width="733" height="108" className="brand-word" />
       <//>
-      <div className="nav-links">
+      <div className=${`nav-links${user?.admin ? " is-admin" : ""}`}>
         <${Link} to="/designs">Designs<//>
         ${user ? html`<${Fragment}>
           ${user.admin && html`<${Link} to="/admin">Orders<//>`}
+          ${user.admin && html`<${Link} to="/admin/users">Users<//>`}
           ${user.admin && html`<${Link} to="/admin/settings">Pricing<//>`}
           <${Link} to="/dashboard">Dashboard<//>
           <button className="btn btn-ghost btn-sm" onClick=${logout}>Log out</button>

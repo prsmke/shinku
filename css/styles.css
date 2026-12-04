@@ -135,6 +135,8 @@ textarea.field { resize: vertical; }
   .nav-links { gap: 0.125rem; font-size: 0.8125rem; }
   .nav-links a:not(.btn) { padding-inline: 0.25rem; }
   .nav-links .btn { padding: 0.45rem 0.7rem; font-size: 0.8125rem; }
+  .nav-links.is-admin, .nav-links.is-admin .btn { font-size: 0.75rem; }
+  .nav-links.is-admin .btn { padding-inline: 0.55rem; }
 }
 .notice { padding: 0.625rem 1.25rem; background: #fffbeb; border-bottom: 1px solid rgb(180 83 9 / 0.25); color: #78350f; font-size: 0.85rem; text-align: center; }
 .center-screen { display: grid; min-height: 100vh; place-content: center; justify-items: center; gap: 1rem; padding: 1.25rem; text-align: center; }
@@ -405,6 +407,18 @@ img.card-qr { display: block; }
 .order-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .order-row > .card-box { max-width: 22rem; align-self: start; }
 @media (min-width: 768px) { .order-row { grid-template-columns: 220px minmax(0, 1fr) 240px; } }
+/* User management (admin) */
+.user-head { display: flex; align-items: center; gap: 0.875rem; width: 100%; text-align: left; cursor: pointer; }
+.user-avatar { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; place-items: center; background: var(--brand); border-radius: 999px; color: #fff; font-family: var(--head); font-weight: 700; }
+.user-who { display: grid; flex: 1; min-width: 0; gap: 0.15rem; overflow-wrap: anywhere; }
+.user-who > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.user-detail { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.user-detail li { padding-block: 0.4rem; border-bottom: 1px solid var(--line); font-size: 0.875rem; overflow-wrap: anywhere; }
+.user-detail li:last-child { border-bottom: 0; }
+.badge.role { color: var(--brand); border-color: rgb(168 10 15 / 0.4); }
+.badge.stopped { background: var(--error); border-color: var(--error); color: #fff; }
+.confirm-box { padding: 1rem; background: var(--tint); border: 1px solid rgb(185 28 28 / 0.35); border-radius: 0.75rem; }
+
 .chip-link { display: block; margin-block: 0.25rem 0.75rem; padding: 0.5rem; background: var(--tint); border-radius: 0.5rem; font-size: 0.75rem; overflow-wrap: anywhere; user-select: all; }
 .rate-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 0.75rem; }
 .rate-row > .check { grid-column: 1 / -1; align-items: center; }
@@ -416,6 +430,7 @@ img.card-qr { display: block; }
 .print-sheet { display: grid; justify-items: center; gap: 1.5rem; max-width: 36rem; padding-block: 2.5rem; text-align: center; }
 .print-card { width: 85.6mm; max-width: 100%; }
 .print-card .card-upright { width: 63.1%; } /* 54 mm wide when the card stands upright */
+.print-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 .print-side { display: grid; justify-items: center; gap: 0.625rem; width: 100%; margin: 0; }
 
 /* Motion */

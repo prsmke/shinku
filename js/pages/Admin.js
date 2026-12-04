@@ -37,7 +37,7 @@ function OrderRow({ o, reload }) {
       ${o.design.logo && html`<p className="brand-text mt-sm">Customer uploaded a logo. Check its background and sharpness before printing.</p>`}
       <p className="muted xsmall mt">Write this to the NFC chip:</p>
       <code className="chip-link">${cardLink(o.code)}</code>
-      <${Link} to=${`/admin/print/${o.id}`} className="strong-link">Download or print card<//>
+      <${Link} to=${`/admin/print/${o.id}`} className="strong-link">Download card (PNG or PDF)<//>
     </div>
     ${o.status === "cancelled" ? html`<p className="error">Cancelled</p>` : html`<form onSubmit=${submit} className="stack-sm top">
       <${Field} label="Order status"><select className="field capitalize" value=${v.status} onChange=${(e) => setV({ ...v, status: e.target.value })}>${ORDER_STATUSES.map((s) => html`<option key=${s} value=${s}>${s}</option>`)}</select><//>

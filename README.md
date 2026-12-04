@@ -34,13 +34,13 @@ Customers can upload their own logo on the **Designs** page or in the card desig
 - If a picture still looks like it has a solid background, a red message says so, and it is repeated in the order summary. It is a warning, not a block, so check logos before printing. The check looks at the edges of the picture and can be wrong.
 - Empty space around the logo is trimmed so it fits the card well. JPG and WebP files are accepted too.
 - **Color the logo to match the design** recolors a one-color logo, for example to make a black logo visible on a dark card.
-- Before ordering, the customer confirms they have the right to print the logo. The owner can download it from the order's print sheet.
+- Before ordering, the customer confirms they have the right to print the logo. The owner can download it from the order's card files screen.
 
 If you ran `supabase/schema.sql` before the card designs and logo upload were added, **run it again**. Otherwise orders will not keep them.
 
 ## About Us and policy pages
 
-**About us** (`#/about`) has a "Tap the card" demo, the five steps of a card, and a few numbers taken from the code. The footer links to it and to **Privacy Policy**, **Terms of Service**, **Cookie & Tracking Disclosure** and **Data Privacy**. Customers' live pages and the print sheet have no footer. People creating an account must tick that they agree. That tick is checked in the browser and is not saved in the database.
+**About us** (`#/about`) has a "Tap the card" demo, the five steps of a card, and a few numbers taken from the code. The footer links to it and to **Privacy Policy**, **Terms of Service**, **Cookie & Tracking Disclosure** and **Data Privacy**. Customers' live pages and the card files screen have no footer. People creating an account must tick that they agree. That tick is checked in the browser and is not saved in the database.
 
 Before you publish:
 
@@ -79,7 +79,21 @@ Before Supabase is connected you can see the home page, the shipping calculator 
 
 1. Sign up on the website.
 2. Open [`supabase/make-admin.sql`](supabase/make-admin.sql), change `you@example.com` to your email, and run it in the SQL Editor.
-3. Log out and log in again. You now have **Orders** and **Pricing** in the menu.
+3. Log out and log in again. You now have **Orders**, **Users** and **Pricing** in the menu.
+
+### Managing users
+
+**Users** (`#/admin/users`) lists every account with its pages, cards, orders and money paid. Search by name or email, filter by customers, admins or suspended, and press **Manage** to:
+
+- correct the person's name,
+- see their pages, cards and orders,
+- **Make admin** or **Remove admin**,
+- **Suspend** or **Lift suspension**. A suspended account cannot change or order anything, and its public pages and cards stop opening. Nothing is deleted.
+- **Delete account**, which asks you to type their email and cannot be undone. It erases the login, pages, cards, taps and order records, so keep any sales records you need. It is refused while an order is paid for or being made.
+
+You cannot change your own role, suspend or delete yourself, and an admin must lose the admin role before being suspended or deleted. New accounts are still made by people signing up themselves, and there is no password reset.
+
+**If your database was set up before this page existed, run `supabase/schema.sql` again.** Your data is kept.
 
 On **Pricing** you can set the card price, shipping fees per zone, your GCash, Maya and bank accounts, and switch demo payments on or off.
 
@@ -152,7 +166,7 @@ npx.cmd vercel --prod
 2. Use blank NTAG213 or NTAG215 cards.
 3. Log in as the owner, open **Orders**, and copy the link under "Write this to the NFC chip".
 4. In a phone app such as **NFC Tools**, write it as a **URL** record, then tap the card to test it.
-5. **Download or print card** on the order opens the print sheet. **Download card (2 PNG files)** saves PNG 1, the front (`shinku-order-…-1-front.png`), and PNG 2, the back with its QR code (`…-2-back.png`). Each is 2022 × 1276 px (1276 × 2022 for the upright design), which is 600 dpi on a standard card, with square corners and no shadow. If your browser asks about multiple downloads, allow it, or use **Download front PNG** and **Download back PNG**. **Print or save as PDF** is still there for printing at real card size.
+5. **Download card (PNG or PDF)** on the order opens the card files screen. **Download card (2 PNG files)** saves PNG 1, the front (`shinku-order-…-1-front.png`), and PNG 2, the back with its QR code (`…-2-back.png`). Each is 2022 × 1276 px (1276 × 2022 for the upright design), which is 600 dpi on a standard card, with square corners and no shadow. If your browser asks about multiple downloads, allow it, or use **Download front PNG** and **Download back PNG**. **Save as PDF** saves one file (`shinku-order-…-card.pdf`) with the front on page 1 and the back on page 2, each page exactly 85.6 × 54 mm (54 × 85.6 mm for the upright design). If you print it, choose actual size (100%).
 
 ## Payments
 
@@ -210,5 +224,6 @@ supabase/schema.sql   database, security rules, starting prices
 | Stuck on "Loading Shinku…" | Check your internet connection, and use Live Server instead of opening the file |
 | "Confirm email is still on" when signing up, or a confirmation email arrives | Turn **Confirm email** off (step 2.5) |
 | "This account was made while email confirmation was on" | Run `supabase/confirm-accounts.sql` once |
-| No Orders or Pricing menu | Run `make-admin.sql` with your email, then log in again |
+| No Orders, Users or Pricing menu | Run `make-admin.sql` with your email, then log in again |
+| "User management is not in your database yet" | Run `supabase/schema.sql` again |
 | GitHub Pages shows an old version | Wait a minute and press Ctrl+F5 |

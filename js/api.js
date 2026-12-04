@@ -47,6 +47,12 @@ export const api = {
   adminSettings: () => rpc("admin_settings"),
   saveShop: (settings) => rpc("save_shop", { p: settings }),
   saveRates: (rates) => rpc("save_rates", { p: rates }),
+  adminUsers: () => rpc("admin_users"),
+  adminUser: (id) => rpc("admin_user", { p_id: id }),
+  renameUser: (id, name) => rpc("admin_rename_user", { p_id: id, p_name: name }),
+  setUserAdmin: (id, admin) => rpc("admin_set_admin", { p_id: id, p_admin: admin }),
+  setUserBlocked: (id, blocked) => rpc("admin_set_blocked", { p_id: id, p_blocked: blocked }),
+  deleteUser: (id, email) => rpc("admin_delete_user", { p_id: id, p_email: email }),
 
   async signUp(name, email, password) {
     if (!configured) throw new Error(NOT_CONNECTED);

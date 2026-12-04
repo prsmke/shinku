@@ -25,7 +25,7 @@ export const LEGAL = {
       ["Who else receives information", [
         "We do not sell your personal information. It is shared only as needed to run the service:",
         [
-          "The shop owner can see orders, including your email, delivery details and card design.",
+          "Shop administrators can see accounts and orders, including your name, email, pages, delivery details and card design. They can correct your name, suspend an account or delete it.",
           "A courier receives the delivery name, mobile number and address.",
           "Supabase hosts our database and login system.",
           "PayMongo processes online payments when that option is offered. Card and wallet details are typed on its page, and we do not store them.",
@@ -55,7 +55,7 @@ export const LEGAL = {
           "Scams, harmful software or misleading links.",
           "Logos, artwork or personal information you are not allowed to use.",
         ],
-        "We may remove content, turn off a card or close an account that breaks these rules.",
+        "We may suspend or delete an account that breaks these rules. While an account is suspended, its pages and cards are offline.",
       ]],
       ["Prices and orders", ["The card price and shipping fee for your province are shown before you place an order. Delivery times are estimates counted from the day of shipping. Please check your card's spelling, design and address before ordering."]],
       ["Payments", [[
@@ -129,7 +129,7 @@ export const LEGAL = {
       ]],
       ["Keeping information safe", [[
         "Database tables are locked, and access goes through functions that check who is signed in.",
-        "Only you and the shop owner can see your orders.",
+        "Only you and shop administrators can see your orders.",
         "Card and wallet numbers are never stored by Shinku.",
         "The live website and database are reached over encrypted (HTTPS) connections.",
       ], "If a data breach puts you at risk, we will notify you and the National Privacy Commission as the law requires."]],
