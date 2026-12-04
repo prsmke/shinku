@@ -3,11 +3,11 @@ import { Link } from "../router.js";
 import { api } from "../api.js";
 import { useAction, useData } from "../lib/hooks.js";
 import { CATEGORIES, PLATFORMS } from "../lib/categories.js";
-import { checkPage, cleanPage, directUrl, slugify, viewData } from "../lib/page.js";
-import { resizePhoto } from "../lib/images.js";
+import { TEXT_SIZE, checkPage, cleanPage, directUrl, slugify, viewData } from "../lib/page.js";
 import { FONTS, LINK_TYPES, PALETTES, TEMPLATES } from "../lib/themes.js";
 import { useSession } from "../session.js";
 import ProfileView from "../components/ProfileView.js";
+import PhotoCrop from "../components/PhotoCrop.js";
 import Nav from "../components/Nav.js";
 import { Choice, Field, Loading, Message, NotFound, useTitle } from "../components/ui.js";
 
@@ -18,6 +18,8 @@ function EditorForm({ id, page }) {
   const [live, setLive] = useState(page.slug);
   const [skills, setSkills] = useState(() => cleanPage(page.data).skills.join(", "));
   const [dirty, setDirty] = useState(false);
+  const [crop, setCrop] = useState(""); // picture open in the zoom and crop tool
+  const [original, setOriginal] = useState(""); // full-size upload, so re-cropping stays sharp
   const action = useAction();
 
   const set = (p) => { setD((x) => ({ ...x, ...p })); setDirty(true); action.clear(); };
@@ -39,10 +41,15 @@ function EditorForm({ id, page }) {
   const editLink = (i, p) => set({ links: d.links.map((l, n) => (n === i ? { ...l, ...p } : l)) });
   const editProject = (i, p) => set({ projects: d.projects.map((l, n) => (n === i ? { ...l, ...p } : l)) });
   const moveUp = (i) => { const a = [...d.links]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; set({ links: a }); };
-  const photo = async (e) => {
+  const photo = (e) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
-    try { set({ photo: await resizePhoto(f) }); } catch { action.fail("That file is not a readable image."); }
+    if (!f.type.startsWith("image/")) return action.fail("That file is not a readable image.");
+    if (original) URL.revokeObjectURL(original);
+    const url = URL.createObjectURL(f);
+    setOriginal(url);
+    setCrop(url);
   };
   const text = (key, max) => ({ className: "field", maxLength: max, value: d[key], onChange: (e) => set({ [key]: e.target.value }) });
   const address = html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">#/u/</span>
@@ -79,6 +86,15 @@ function EditorForm({ id, page }) {
           <span className="dots">${[p.bg, p.surface, p.accent, p.text].map((c, i) => html`<i key=${i} style=${{ background: c }}></i>`)}</span><span>${p.name}</span><//>`)}</div>
         <h2 className="h3">Font</h2>
         <div className="grid g3 keep2">${Object.entries(FONTS).map(([k, f]) => html`<${Choice} key=${k} pressed=${d.font === k} onClick=${() => set({ font: k })} style=${{ fontFamily: f.family }}><span className="aa">Aa</span><span>${f.name}</span><//>`)}</div>
+        <h2 className="h3">Text size</h2>
+        <div className="text-size">
+          <button type="button" className="crop-step small-a" aria-label="Smaller text" disabled=${d.textSize <= TEXT_SIZE.min} onClick=${() => set({ textSize: Math.max(TEXT_SIZE.min, d.textSize - 5) })}>A</button>
+          <input type="range" aria-label="Text size" min=${TEXT_SIZE.min} max=${TEXT_SIZE.max} step="5" value=${d.textSize} onChange=${(e) => set({ textSize: Number(e.target.value) })} />
+          <button type="button" className="crop-step" aria-label="Bigger text" disabled=${d.textSize >= TEXT_SIZE.max} onClick=${() => set({ textSize: Math.min(TEXT_SIZE.max, d.textSize + 5) })}>A</button>
+          <output className="small">${d.textSize}%</output>
+          ${d.textSize !== TEXT_SIZE.normal && html`<button type="button" className="linklike" onClick=${() => set({ textSize: TEXT_SIZE.normal })}>Reset</button>`}
+        </div>
+        <p className="muted small">Long names shrink by themselves to fit on one line on any phone or screen.</p>
       </section>`}
 
       ${!isSocial && html`<${Fragment}>
@@ -86,8 +102,16 @@ function EditorForm({ id, page }) {
           <h2 className="h3">${business ? "About your business" : "About you"}</h2>
           <div className="row">
             <label className="btn btn-ghost btn-sm">${business ? "Upload logo" : "Upload photo"}<input type="file" accept="image/*" className="sr-only" onChange=${photo} /></label>
-            ${d.photo && html`<button type="button" className="linklike" onClick=${() => set({ photo: "" })}>Remove picture</button>`}
+            ${d.photo && !crop && html`<button type="button" className="linklike" onClick=${() => setCrop(original || d.photo)}>Zoom and crop</button>`}
+            ${d.photo && !crop && html`<button type="button" className="linklike" onClick=${() => set({ photo: "" })}>Remove picture</button>`}
           </div>
+          ${crop && html`<${PhotoCrop}
+            src=${crop}
+            round=${d.template !== "portfolio"}
+            onApply=${(url) => { set({ photo: url }); setCrop(""); }}
+            onCancel=${() => setCrop("")}
+            onError=${(m) => { setCrop(""); action.fail(m); }}
+          />`}
           <${Field} label=${business ? "Business name" : "Name"}><input ...${text("name", 60)} /><//>
           <${Field} label=${business ? "What your business does" : "Headline"}><input ...${text("headline", 90)} /><//>
           <${Field} label=${business ? "About the business" : "Bio"}><textarea rows="3" ...${text("bio", 500)}></textarea><//>

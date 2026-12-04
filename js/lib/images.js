@@ -1,15 +1,6 @@
 // Pictures are shrunk in the browser before they are saved.
 import { ART_HEIGHT, ART_MAX_CHARS, ART_WIDTH } from "./themes.js";
 
-export async function resizePhoto(file) {
-  const img = await createImageBitmap(file);
-  const side = Math.min(img.width, img.height);
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = 400;
-  cv.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 400, 400);
-  return cv.toDataURL("image/jpeg", 0.82);
-}
-
 const LOGO_MAX_CHARS = 300_000; // supabase/schema.sql checks the same limit
 
 export const isLogo = (v) => typeof v === "string" && v.startsWith("data:image/png;base64,") && v.length <= LOGO_MAX_CHARS;

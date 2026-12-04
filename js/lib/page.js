@@ -8,6 +8,10 @@ const pick = (set, v, fallback) => (typeof v === "string" && Object.hasOwn(set, 
 const list = (v) => (Array.isArray(v) ? v : []);
 const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
+/** Text size on the public page, as a percent of normal. */
+export const TEXT_SIZE = { min: 85, max: 130, normal: 100 };
+const size = (v) => (Number.isFinite(Number(v)) ? Math.round(Math.max(TEXT_SIZE.min, Math.min(TEXT_SIZE.max, Number(v)))) : TEXT_SIZE.normal);
+
 export const slugify = (v) =>
   String(v).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30).replace(/-+$/, "");
 
@@ -17,7 +21,7 @@ export function newPage(name, category) {
     category, name,
     headline: business ? "What your business does" : category === "social" ? "Follow me" : "Your headline",
     bio: business ? "Tell customers about your business." : "Tell people who you are and what you do.",
-    photo: "", template: business ? "banner" : "spotlight", palette: "crimson", font: "sora", links: [], skills: [], projects: [],
+    photo: "", template: business ? "banner" : "spotlight", palette: "crimson", font: "sora", textSize: TEXT_SIZE.normal, links: [], skills: [], projects: [],
     ...(category === "social" ? { social: { platform: "Instagram", url: "" } } : {}),
   };
 }
@@ -38,6 +42,7 @@ export function cleanPage(d = {}) {
     template: pick(TEMPLATES, d.template, "spotlight"),
     palette: pick(PALETTES, d.palette, "crimson"),
     font: pick(FONTS, d.font, "sora"),
+    textSize: d.textSize == null ? TEXT_SIZE.normal : size(d.textSize),
     links: list(d.links).slice(0, 12).map((l) => ({ type: LINK_TYPES.includes(l?.type) ? l.type : "Other", label: raw(l?.label, 40), url: raw(l?.url, 300) })),
     skills: list(d.skills).map((x) => text(x, 30)).filter(Boolean).slice(0, 20),
     projects: list(d.projects).slice(0, 8).map((p) => ({ title: raw(p?.title, 60), description: raw(p?.description, 200), url: raw(p?.url, 300) })),
