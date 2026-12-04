@@ -34,6 +34,7 @@ function EditorForm({ id, page }) {
   });
 
   const business = d.category === "business";
+  const studio = !!TEMPLATES[d.template]?.studio;
   const isSocial = d.category === "social";
   const social = d.social;
   const direct = isSocial && social.platform !== "Other";
@@ -80,12 +81,17 @@ function EditorForm({ id, page }) {
 
       ${!direct && html`<section className="panel stack">
         <h2 className="h3">Template</h2>
-        <div className="grid g3">${Object.entries(TEMPLATES).map(([k, t]) => html`<${Choice} key=${k} pressed=${d.template === k} onClick=${() => set({ template: k })}><b>${t.name}</b><small className="muted">${t.note}</small><//>`)}</div>
+        <div className="grid g3">${Object.entries(TEMPLATES).filter(([, t]) => !t.studio).map(([k, t]) => html`<${Choice} key=${k} pressed=${d.template === k} onClick=${() => set({ template: k })}><b>${t.name}</b><small className="muted">${t.note}</small><//>`)}</div>
+        <h3 className="h3 mt-sm">Portfolio collection</h3>
+        <p className="muted small">Full-page designs with their own colors and fonts. Your name, photo, skills, projects and links fill them in.</p>
+        <div className="grid g3 keep2">${Object.entries(TEMPLATES).filter(([, t]) => t.studio).map(([k, t]) => html`<${Choice} key=${k} pressed=${d.template === k} onClick=${() => set({ template: k })}>
+          <span className="studio-swatch" aria-hidden="true">${t.swatch.map((c, i) => html`<i key=${i} style=${{ background: c }}></i>`)}</span><b>${t.name}</b><small className="muted">${t.note}</small><//>`)}</div>
+        ${studio ? html`<p className="muted small">This design uses its own colors and fonts. Pick a simple template above to choose your own.</p>` : html`<${Fragment}>
         <h2 className="h3">Color palette</h2>
         <div className="grid g3 keep2">${Object.entries(PALETTES).map(([k, p]) => html`<${Choice} key=${k} pressed=${d.palette === k} onClick=${() => set({ palette: k })}>
           <span className="dots">${[p.bg, p.surface, p.accent, p.text].map((c, i) => html`<i key=${i} style=${{ background: c }}></i>`)}</span><span>${p.name}</span><//>`)}</div>
         <h2 className="h3">Font</h2>
-        <div className="grid g3 keep2">${Object.entries(FONTS).map(([k, f]) => html`<${Choice} key=${k} pressed=${d.font === k} onClick=${() => set({ font: k })} style=${{ fontFamily: f.family }}><span className="aa">Aa</span><span>${f.name}</span><//>`)}</div>
+        <div className="grid g3 keep2">${Object.entries(FONTS).map(([k, f]) => html`<${Choice} key=${k} pressed=${d.font === k} onClick=${() => set({ font: k })} style=${{ fontFamily: f.family }}><span className="aa">Aa</span><span>${f.name}</span><//>`)}</div><//>`}
         <h2 className="h3">Text size</h2>
         <div className="text-size">
           <button type="button" className="crop-step small-a" aria-label="Smaller text" disabled=${d.textSize <= TEXT_SIZE.min} onClick=${() => set({ textSize: Math.max(TEXT_SIZE.min, d.textSize - 5) })}>A</button>
@@ -94,7 +100,7 @@ function EditorForm({ id, page }) {
           <output className="small">${d.textSize}%</output>
           ${d.textSize !== TEXT_SIZE.normal && html`<button type="button" className="linklike" onClick=${() => set({ textSize: TEXT_SIZE.normal })}>Reset</button>`}
         </div>
-        <p className="muted small">Long names shrink by themselves to fit on one line on any phone or screen.</p>
+        <p className="muted small">${studio ? "Long names shrink by themselves to fit any phone or screen." : "Long names shrink by themselves to fit on one line on any phone or screen."}</p>
       </section>`}
 
       ${!isSocial && html`<${Fragment}>
@@ -107,7 +113,7 @@ function EditorForm({ id, page }) {
           </div>
           ${crop && html`<${PhotoCrop}
             src=${crop}
-            round=${d.template !== "portfolio"}
+            round=${d.template === "spotlight" || d.template === "banner"}
             onApply=${(url) => { set({ photo: url }); setCrop(""); }}
             onCancel=${() => setCrop("")}
             onError=${(m) => { setCrop(""); action.fail(m); }}

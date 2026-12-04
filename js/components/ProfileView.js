@@ -1,40 +1,15 @@
-import { html, useLayoutEffect, useRef } from "../react.js";
-import { FONTS, PALETTES, safeUrl } from "../lib/themes.js";
-
-/**
- * Shrinks the name until it fits on one line. A name too long for that wraps
- * onto more lines instead. Checks again whenever the page width or the text changes.
- */
-function useFitName(deps) {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const fit = () => {
-      el.style.setProperty("--fit", "1");
-      el.style.whiteSpace = "nowrap";
-      const room = el.clientWidth, need = el.scrollWidth;
-      if (need <= room || room === 0) return;
-      const scale = (room / need) * 0.98;
-      if (scale >= 0.6) return el.style.setProperty("--fit", String(scale));
-      // Too long even when small: wrap onto more lines, sized so the longest word stays whole.
-      el.style.whiteSpace = "normal";
-      el.style.overflowWrap = "normal";
-      const word = el.scrollWidth;
-      el.style.overflowWrap = "";
-      el.style.setProperty("--fit", String(Math.max(0.5, Math.min(0.85, (room / word) * 0.98))));
-    };
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(el.parentElement);
-    document.fonts?.ready.then(fit);
-    return () => watch.disconnect();
-  }, deps);
-  return ref;
-}
+import { html } from "../react.js";
+import { FONTS, PALETTES, TEMPLATES, safeUrl } from "../lib/themes.js";
+import { useFitName } from "../lib/fit.js";
+import StudioView from "./StudioView.js";
 
 /** brand puts the Shinku S where the picture goes. Only the sample profile uses it. */
 export default function ProfileView({ data, onSave, brand }) {
+  if (TEMPLATES[data.template]?.studio) return html`<${StudioView} data=${data} onSave=${onSave} brand=${brand} />`;
+  return html`<${ClassicView} data=${data} onSave=${onSave} brand=${brand} />`;
+}
+
+function ClassicView({ data, onSave, brand }) {
   const nameRef = useFitName([data.name, data.font, data.template, data.textSize]);
   const c = PALETTES[data.palette];
   const t = data.template;

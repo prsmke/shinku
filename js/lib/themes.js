@@ -103,8 +103,22 @@ export const TEMPLATES = {
     portfolio: {
         name: "Portfolio",
         note: "Left-aligned, with projects and skills"
-    }
+    },
+    ...Object.fromEntries(Object.entries({
+        noir: ["Noir Lime", "Dark and sharp, with a lime accent", ["#0D0D0C", "#171716", "#C8F135", "#F2F2EE"]],
+        editorial: ["Editorial", "Magazine serif on warm paper", ["#F3EEE4", "#FFFFFF", "#B04A25", "#1E2B24"]],
+        brutal: ["Neo-Brutalist", "Thick outlines and loud color", ["#FFF3D6", "#FF5CA8", "#FFD84D", "#111111"]],
+        pastel: ["Soft Pastel", "Friendly, rounded and light", ["#F7F5FF", "#ECE8FF", "#4B3FD1", "#1D1838"]],
+        swiss: ["Swiss Minimal", "Huge type on a clean grid", ["#FFFFFF", "#F2F2F2", "#D7262E", "#0A0A0A"]],
+        retro: ["Retro Groovy", "Warm 70s curves and color", ["#FBEBD3", "#E8642C", "#F2B33D", "#2E7D74"]],
+        terminal: ["Dev Terminal", "Code editor style for builders", ["#0B1220", "#111A2E", "#22D3EE", "#4ADE80"]],
+        luxe: ["Luxe Plum", "Elegant serif with gold", ["#1E1422", "#2A1D30", "#E3C98F", "#F4ECE1"]],
+        sage: ["Earthy Sage", "Calm greens and natural shapes", ["#EEF0E6", "#C9D6BC", "#A5532D", "#2F4A3A"]],
+        duotone: ["Electric Duotone", "Bold blue and orange", ["#FFFFFF", "#1F3BFF", "#FF7A1A", "#0A0A23"]]
+    }).map(([k, [name, note, swatch]]) => [k, { name, note, swatch, studio: true }]))
 };
+/** Fonts for the portfolio collection. Loaded only when one of those designs is shown. */
+export const STUDIO_FONT_URL = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&family=Archivo+Black&family=Archivo:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Inter+Tight:wght@400;500;600;800&family=Shrikhand&family=Outfit:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Syne:wght@600;800&display=swap";
 // "logo" is the color of the Shinku logo on sample cards. Empty keeps its own red; other colors are used where red would not show well.
 export const CARD_STYLES = {
     shinku: {
