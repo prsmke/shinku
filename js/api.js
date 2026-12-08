@@ -53,6 +53,7 @@ export const api = {
   setUserAdmin: (id, admin) => rpc("admin_set_admin", { p_id: id, p_admin: admin }),
   setUserBlocked: (id, blocked) => rpc("admin_set_blocked", { p_id: id, p_blocked: blocked }),
   deleteUser: (id, email) => rpc("admin_delete_user", { p_id: id, p_email: email }),
+  setUserPassword: (id, password) => rpc("admin_set_password", { p_id: id, p_password: password }),
 
   async signUp(name, email, password) {
     if (!configured) throw new Error(NOT_CONNECTED);

@@ -89,11 +89,12 @@ Before Supabase is connected you can see the home page, the shipping calculator 
 - see their pages, cards and orders,
 - **Make admin** or **Remove admin**,
 - **Suspend** or **Lift suspension**. A suspended account cannot change or order anything, and its public pages and cards stop opening. Nothing is deleted.
+- **Change password** for a customer who is locked out. Their old password stops working and they are logged out on every device, so tell them the new one privately. It does not work on admin accounts, so no admin can take over another.
 - **Delete account**, which asks you to type their email and cannot be undone. It erases the login, pages, cards, taps and order records, so keep any sales records you need. It is refused while an order is paid for or being made.
 
-You cannot change your own role, suspend or delete yourself, and an admin must lose the admin role before being suspended or deleted. New accounts are still made by people signing up themselves, and there is no password reset.
+You cannot change your own role, suspend or delete yourself, and an admin must lose the admin role before being suspended or deleted. New accounts are still made by people signing up themselves, and there is no "forgot password" email. Use **Change password** instead.
 
-**If your database was set up before this page existed, run `supabase/schema.sql` again.** Your data is kept.
+**If your database was set up before this page or the Change password button existed, run `supabase/schema.sql` again.** Your data is kept.
 
 On **Pricing** you can set the card price, shipping fees per zone, your GCash, Maya and bank accounts, and switch demo payments on or off.
 

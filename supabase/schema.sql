@@ -641,6 +641,21 @@ begin
   update accounts set blocked = coalesce(p_blocked, false) where id = p_id;
 end $$;
 
+-- Sets a new password for a customer and logs them out everywhere. Not for admins (including yourself),
+-- so one admin can never take over another admin's account. Passwords are stored hashed, as Supabase does.
+create or replace function public.admin_set_password(p_id uuid, p_password text) returns void
+language plpgsql security definer set search_path = public as $$
+declare a accounts := other_account(p_id);
+begin
+  if a.is_admin then raise exception 'You cannot change another admin''s password.'; end if;
+  if length(coalesce(p_password, '')) < 8 then raise exception 'Use a password of at least 8 characters.'; end if;
+  if octet_length(p_password) > 72 then raise exception 'Use a password of at most 72 characters.'; end if;
+  update auth.users set encrypted_password = extensions.crypt(p_password, extensions.gen_salt('bf')), updated_at = now()
+  where id = p_id;
+  if not found then raise exception 'User not found.'; end if;
+  delete from auth.sessions where user_id = p_id;
+end $$;
+
 -- Permanent: the login, pages, cards, taps and order records of the account all go.
 create or replace function public.admin_delete_user(p_id uuid, p_email text) returns void
 language plpgsql security definer set search_path = public as $$
@@ -666,14 +681,14 @@ begin
       'own_order','check_page_data','shop_info','public_page','tap_card','me','my_pages','my_page','create_page','save_page','my_cards',
       'toggle_card','place_order','my_orders','order_detail','simulate_payment','submit_reference','cancel_order','admin_orders',
       'review_payment','update_order','admin_settings','save_shop','save_rates',
-      'user_json','other_account','admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user'])
+      'user_json','other_account','admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user','admin_set_password'])
   loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.name in ('shop_info','public_page','tap_card') then
       execute format('grant execute on function %s to anon, authenticated', f.sig);
     elsif f.name in ('me','my_pages','my_page','create_page','save_page','my_cards','toggle_card','place_order','my_orders','order_detail',
                      'simulate_payment','submit_reference','cancel_order','admin_orders','review_payment','update_order','admin_settings','save_shop','save_rates',
-                     'admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user') then
+                     'admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user','admin_set_password') then
       execute format('grant execute on function %s to authenticated', f.sig);
     elsif f.name = 'mark_paid' then
       execute format('grant execute on function %s to service_role', f.sig);
