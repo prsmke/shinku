@@ -208,6 +208,8 @@ export const LINK_TYPES = [
 export const ART_WIDTH = 1011;
 export const ART_HEIGHT = 638;
 export const ART_MAX_CHARS = 900_000;
+/** The name shown for a link: the site the customer typed for "Other", otherwise its type. */
+export const linkName = (l) => (l.type === "Other" && l.site?.trim()) || l.type;
 export function safeUrl(type, raw) {
     const v = raw.trim();
     if (!v) return "";

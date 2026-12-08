@@ -301,6 +301,12 @@ img.card-qr { display: block; }
 /* A checkerboard shows which parts of a logo are see-through. */
 .checker { display: grid; place-items: center; width: 7rem; height: 5rem; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: repeating-conic-gradient(#e9e5e5 0 25%, #bdb6b6 0 50%) 0 0 / 14px 14px; }
 .checker img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.checker-sm { width: 4.5rem; height: 4.5rem; flex: none; }
+.logo-link .checker-sm { width: 3rem; height: 3rem; padding: 0.35rem; }
+.logo-fallback { display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 0.75rem; color: var(--brand); }
+.logo-fallback .link-icon { width: 1.4rem; height: 1.4rem; }
+.project-logo { display: flex; align-items: center; gap: 0.75rem; }
+.logo-warning a { color: inherit; font-weight: 700; text-decoration: underline; }
 
 /* Design gallery */
 .gallery-tools { display: grid; gap: 1rem; margin-top: 1.5rem; }
@@ -341,7 +347,11 @@ img.card-qr { display: block; }
 .pv-banner .pv-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pv-link { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0; padding: 0.875rem 1rem; border-radius: 1rem; text-align: left; transition: transform 0.15s; }
 .pv-link:hover { transform: translateY(-2px); }
-.pv-link > span:first-child { min-width: 0; }
+.pv-link-text { flex: 1; min-width: 0; }
+.pv-link-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.7rem; background: color-mix(in srgb, currentColor 12%, transparent); }
+.pv-banner .pv-link-icon { margin: 0 auto 0.4rem; }
+.link-icon { width: 1.15rem; height: 1.15rem; display: block; }
+.link-icon-img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
 .pv-link b, .pv-link small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-link b { font-size: calc(0.875rem * var(--pv-scale, 1)); font-weight: 600; }
 .pv-link small { font-size: calc(0.75rem * var(--pv-scale, 1)); }
@@ -355,6 +365,8 @@ img.card-qr { display: block; }
 .pv-projects > div { padding: 1rem; border-radius: 1rem; overflow-wrap: anywhere; }
 .pv-projects h3 { font-size: calc(0.875rem * var(--pv-scale, 1)); font-weight: 700; }
 .pv-projects p { margin-top: 0.25rem; font-size: calc(0.75rem * var(--pv-scale, 1)); line-height: 1.6; }
+.pv-projects > .has-logo { display: flex; gap: 0.75rem; align-items: flex-start; }
+.pv-project-logo { width: 2.75rem; height: 2.75rem; flex: none; object-fit: contain; }
 .pv-projects a { display: inline-block; margin-top: 0.5rem; font-size: calc(0.75rem * var(--pv-scale, 1)); font-weight: 700; }
 .pv-foot { margin-top: 2.25rem; font-size: calc(0.75rem * var(--pv-scale, 1)); text-align: center; }
 
@@ -560,6 +572,7 @@ a.st-project:hover { transform: translateY(-4px); }
 .st-cover-1 { background: var(--accent2); }
 .st-cover-2 { background: var(--accent3); }
 .st-cover b { font-family: var(--display); font-size: min(22cqi, 7rem); line-height: 1; opacity: 0.9; }
+.st-cover-logo { max-width: 50%; max-height: 55%; object-fit: contain; filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.25)); }
 .st-cover span { position: absolute; top: 0.9rem; left: 1rem; font-family: var(--mono); font-size: 0.8em; font-weight: 700; opacity: 0.75; }
 .st-project-text { padding: 1.25rem; display: grid; gap: 0.4rem; overflow-wrap: anywhere; }
 .st-project h3 { margin: 0; font-family: var(--display); font-size: 1.2em; font-weight: 700; line-height: 1.2; }
@@ -577,6 +590,10 @@ a.st-project:hover { transform: translateY(-4px); }
 .st-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.15rem; border-bottom: 1px solid var(--line); min-width: 0; transition: color 0.15s, padding 0.2s; }
 .st-link:hover { color: var(--accent); padding-left: 0.4rem; }
 .st-link > span { min-width: 0; }
+.st-link-main { display: flex; align-items: center; gap: 0.9rem; }
+.st-link-icon { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--line); color: var(--accent); }
+.st-link-icon .link-icon { width: 1.2rem; height: 1.2rem; }
+.st-link-icon .link-icon-img { width: 1.6rem; height: 1.6rem; }
 .st-link small { display: block; font-size: 0.75em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .st-link b { display: block; font-family: var(--display); font-size: 1.25em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-save { margin-top: 2rem; }

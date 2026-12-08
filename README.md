@@ -211,7 +211,7 @@ supabase/schema.sql   database, security rules, starting prices
 ## Differences from the earlier Next.js version
 
 - Accounts and orders from the old version are **not** copied over. This one starts with an empty database.
-- Page addresses contain `#`, for example `…/#/u/your-name`.
+- On Vercel, customer pages have short addresses such as `…/your-name` (set up by `vercel.json`). On GitHub Pages, set `SHORT_LINKS = false` in `js/config.js`; pages then use `…/#/u/your-name`. Other pages always contain `#`.
 - Logins are handled by Supabase Auth.
 - There is no password reset screen yet. You can manage users in the Supabase dashboard.
 

@@ -7,6 +7,11 @@ const raw = (v, max) => String(v ?? "").slice(0, max);
 const pick = (set, v, fallback) => (typeof v === "string" && Object.hasOwn(set, v) ? v : fallback);
 const list = (v) => (Array.isArray(v) ? v : []);
 const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+// The same limits as LINK_LOGO_MAX_CHARS and PROJECT_LOGO_MAX_CHARS in images.js.
+const smallLogo = (max) => (v) => (typeof v === "string" && PNG.test(v) && v.length <= max ? v : "");
+const linkLogo = smallLogo(15_000);
+const projectLogo = smallLogo(30_000);
 
 /** Text size on the public page, as a percent of normal. */
 export const TEXT_SIZE = { min: 85, max: 130, normal: 100 };
@@ -43,9 +48,9 @@ export function cleanPage(d = {}) {
     palette: pick(PALETTES, d.palette, "crimson"),
     font: pick(FONTS, d.font, "sora"),
     textSize: d.textSize == null ? TEXT_SIZE.normal : size(d.textSize),
-    links: list(d.links).slice(0, 12).map((l) => ({ type: LINK_TYPES.includes(l?.type) ? l.type : "Other", label: raw(l?.label, 40), url: raw(l?.url, 300) })),
+    links: list(d.links).slice(0, 12).map((l) => ({ type: LINK_TYPES.includes(l?.type) ? l.type : "Other", label: raw(l?.label, 40), url: raw(l?.url, 300), site: raw(l?.site, 30), logo: linkLogo(l?.logo) })),
     skills: list(d.skills).map((x) => text(x, 30)).filter(Boolean).slice(0, 20),
-    projects: list(d.projects).slice(0, 8).map((p) => ({ title: raw(p?.title, 60), description: raw(p?.description, 200), url: raw(p?.url, 300) })),
+    projects: list(d.projects).slice(0, 8).map((p) => ({ title: raw(p?.title, 60), description: raw(p?.description, 200), url: raw(p?.url, 300), logo: projectLogo(p?.logo) })),
   };
 }
 
@@ -57,8 +62,13 @@ export function checkPage(d, fallbackName) {
   clean.headline = clean.headline.trim();
   clean.bio = clean.bio.trim();
   clean.social.url = clean.social.url.trim();
-  clean.links = clean.links.map((l) => ({ type: l.type, label: l.label.trim() || l.type, url: l.url.trim() })).filter((l) => l.url);
-  clean.projects = clean.projects.map((p) => ({ title: p.title.trim(), description: p.description.trim(), url: p.url.trim() })).filter((p) => p.title);
+  clean.links = clean.links.map((l) => {
+    const site = l.type === "Other" ? l.site.trim() : "";
+    return { type: l.type, label: l.label.trim() || site || l.type, url: l.url.trim(), ...(site && { site }), ...(l.logo && { logo: l.logo }) };
+  }).filter((l) => l.url);
+  const unnamed = clean.links.find((l) => l.type === "Other" && !l.site);
+  if (unnamed) throw new Error(`Type which social media or site "${unnamed.label}" is on.`);
+  clean.projects = clean.projects.map((p) => ({ title: p.title.trim(), description: p.description.trim(), url: p.url.trim(), ...(p.logo && { logo: p.logo }) })).filter((p) => p.title);
   const bad = clean.links.find((l) => !safeUrl(l.type, l.url));
   if (bad) throw new Error(`Check the address for "${bad.label}".`);
   const badProject = clean.projects.find((p) => p.url && !safeUrl("Website", p.url));
@@ -67,6 +77,7 @@ export function checkPage(d, fallbackName) {
   if (clean.category === "social" && !socialUrl(platform, url)) {
     throw new Error(platform === "Other" ? "Enter the full link to your account." : `Enter your ${platform} link${PLATFORMS[platform].base ? " or username" : ""}.`);
   }
+  if (JSON.stringify(clean).length > 590_000) throw new Error("Your page is too large to save. Use a smaller photo or fewer logos.");
   return clean;
 }
 
@@ -103,7 +114,7 @@ export function saveContact(d, slug, pageUrl) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-// Shown at #/u/sample so "See a live page" works before anyone has signed up.
+// Shown at /sample so "See a live page" works before anyone has signed up.
 export const SAMPLE_PAGE = {
   category: "portfolio", name: "Mike Tancontian", headline: "Product Designer", photo: "",
   bio: "I design calm, useful products that are easy to share.",

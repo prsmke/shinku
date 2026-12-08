@@ -4,11 +4,11 @@ import { api } from "../api.js";
 import { configured } from "../supabase.js";
 import { useData } from "../lib/hooks.js";
 import { SAMPLE_PAGE, cleanPage, directUrl, saveContact, viewData } from "../lib/page.js";
-import { siteBase } from "../lib/links.js";
+import { pageLink } from "../lib/links.js";
 import ProfileView from "../components/ProfileView.js";
 import { Loading, NotFound, useTitle } from "../components/ui.js";
 
-/** A customer's public page at #/u/name. */
+/** A customer's public page at /name (or #/u/name). */
 export default function Public({ slug }) {
   const { data, error, loading } = useData(async () => (slug === "sample" ? { data: SAMPLE_PAGE } : api.publicPage(slug)), [slug]);
   const page = data ? cleanPage(data.data) : null;
@@ -19,7 +19,7 @@ export default function Public({ slug }) {
   if (loading || error) return html`<${Loading} error=${error} />`;
   if (!page) return html`<${NotFound} />`;
   if (direct) return html`<main className="center-screen"><p className="muted">Opening ${page.social.platform}…</p><a className="strong-link" href=${direct}>Continue</a></main>`;
-  const onSave = page.category === "social" ? undefined : () => saveContact(page, slug, `${siteBase()}#/u/${slug}`);
+  const onSave = page.category === "social" ? undefined : () => saveContact(page, slug, pageLink(slug));
   return html`<main className="public"><${ProfileView} data=${viewData(page)} onSave=${onSave} brand=${slug === "sample"} /></main>`;
 }
 

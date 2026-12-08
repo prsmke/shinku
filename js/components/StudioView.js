@@ -1,6 +1,7 @@
 import { Fragment, html, useEffect, useRef } from "../react.js";
-import { STUDIO_FONT_URL, safeUrl } from "../lib/themes.js";
+import { STUDIO_FONT_URL, linkName, safeUrl } from "../lib/themes.js";
 import { useFitName } from "../lib/fit.js";
+import LinkIcon from "./LinkIcon.js";
 
 /**
  * The portfolio collection: ten full-page designs with their own colors and fonts.
@@ -116,7 +117,7 @@ export default function StudioView({ data, onSave, brand }) {
             const href = safeUrl("Website", p.url);
             const Card = href ? "a" : "div";
             return html`<${Card} key=${i} className="st-project" ...${href ? { href, target: "_blank", rel: "noopener noreferrer nofollow" } : {}}>
-              <div className=${`st-cover st-cover-${i % 3}`} aria-hidden="true"><b>${(p.title.trim()[0] || "•").toUpperCase()}</b><span>${String(i + 1).padStart(2, "0")}</span></div>
+              <div className=${`st-cover st-cover-${i % 3}`} aria-hidden="true">${p.logo ? html`<img className="st-cover-logo" src=${p.logo} alt="" />` : html`<b>${(p.title.trim()[0] || "•").toUpperCase()}</b>`}<span>${String(i + 1).padStart(2, "0")}</span></div>
               <div className="st-project-text">
                 <h3>${p.title || "Untitled"}</h3>
                 ${p.description && html`<p>${p.description}</p>`}
@@ -138,7 +139,7 @@ export default function StudioView({ data, onSave, brand }) {
         <h2 className="st-h2 st-h2-big">${business ? "Let's work together." : "Let's create something together."}</h2>
         <div className="st-links">
           ${links.map((l, i) => html`<a key=${i} className="st-link" href=${l.href} target="_blank" rel="noopener noreferrer nofollow">
-            <span><small>${l.type}</small><b>${l.label}</b></span><${Arrow} />
+            <span className="st-link-main"><span className="st-link-icon"><${LinkIcon} link=${l} /></span><span className="min0"><small>${linkName(l)}</small><b>${l.label}</b></span></span><${Arrow} />
           </a>`)}
         </div>
         ${onSave && html`<button type="button" className="st-btn st-save" onClick=${onSave}>Save my contact <${Arrow} /></button>`}

@@ -10,5 +10,10 @@ export const SUPABASE_KEY =
 // "https://yourname.github.io/shinku-static/". Leave empty to use the address you are viewing.
 export const SITE_URL = "";
 
+// Customer pages open at a short address such as https://shinkucards.vercel.app/your-name.
+// That needs vercel.json, so set this to false on GitHub Pages. On your own computer
+// (localhost or 127.0.0.1) pages always use the #/u/your-name address instead.
+export const SHORT_LINKS = true;
+
 // Shown on the policy pages so people can reach you about their data and orders. It will be public.
 export const CONTACT_EMAIL = "";

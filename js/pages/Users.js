@@ -2,7 +2,7 @@ import { Fragment, html, useState } from "../react.js";
 import { Link } from "../router.js";
 import { api } from "../api.js";
 import { useAction, useData } from "../lib/hooks.js";
-import { when } from "../lib/links.js";
+import { shortLink, when } from "../lib/links.js";
 import { PAYMENT_LABELS } from "../lib/shipping.js";
 import { money } from "../lib/themes.js";
 import Nav from "../components/Nav.js";
@@ -92,7 +92,7 @@ function Detail({ u, reload, onDeleted }) {
   if (loading) return html`<p className="user-detail muted small">Loading…</p>`;
   if (error || !data) return html`<p role="alert" className="user-detail error">${error ?? "User not found."}</p>`;
   const lists = [
-    ["Pages", data.page_list, (p) => html`<${Link} to=${`/u/${p.slug}`} className="strong-link">${p.name || p.slug}<//> <span className="muted">· #/u/${p.slug}${data.blocked ? " · offline" : ""}</span>`],
+    ["Pages", data.page_list, (p) => html`<${Link} to=${`/u/${p.slug}`} className="strong-link">${p.name || p.slug}<//> <span className="muted">· ${shortLink(p.slug)}${data.blocked ? " · offline" : ""}</span>`],
     ["Cards", data.card_list, (c) => html`${c.name} <span className="muted">· ${count(c.taps, "tap")} · ${data.blocked ? "offline" : c.active ? "active" : "turned off"}</span>`],
     ["Orders", data.order_list, (o) => html`<${Link} to=${`/orders/${o.id}`} className="strong-link">Order ${o.id}<//> <span className="muted">· ${money(o.amount)} · ${o.status} · ${PAYMENT_LABELS[o.payment_status]} · ${when(o.created_at, false)}</span>`],
   ];

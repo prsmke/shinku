@@ -1,7 +1,8 @@
 import { html } from "../react.js";
-import { FONTS, PALETTES, TEMPLATES, safeUrl } from "../lib/themes.js";
+import { FONTS, PALETTES, TEMPLATES, linkName, safeUrl } from "../lib/themes.js";
 import { useFitName } from "../lib/fit.js";
 import StudioView from "./StudioView.js";
+import LinkIcon from "./LinkIcon.js";
 
 /** brand puts the Shinku S where the picture goes. Only the sample profile uses it. */
 export default function ProfileView({ data, onSave, brand }) {
@@ -37,7 +38,8 @@ function ClassicView({ data, onSave, brand }) {
       ${onSave && html`<button type="button" className="pv-save" style=${{ background: c.accent, color: c.onAccent }} onClick=${onSave}>Save contact</button>`}
       <div className="pv-links">
         ${links.map((l, i) => html`<a key=${i} href=${l.href} target="_blank" rel="noopener noreferrer nofollow" className="pv-link" style=${box}>
-          <span><b>${l.label}</b><small style=${muted}>${l.type}</small></span>
+          <span className="pv-link-icon" style=${{ color: c.accent }}><${LinkIcon} link=${l} /></span>
+          <span className="pv-link-text"><b>${l.label}</b><small style=${muted}>${linkName(l)}</small></span>
           ${t !== "banner" && html`<span aria-hidden="true" style=${{ color: c.accent }}>→</span>`}
         </a>`)}
       </div>
@@ -50,10 +52,13 @@ function ClassicView({ data, onSave, brand }) {
         <div className="pv-projects">
           ${data.projects.map((p, i) => {
             const href = safeUrl("Website", p.url);
-            return html`<div key=${i} style=${box}>
+            return html`<div key=${i} style=${box} className=${p.logo ? "has-logo" : ""}>
+              ${p.logo && html`<img className="pv-project-logo" src=${p.logo} alt="" />`}
+              <div className="min0">
               <h3>${p.title}</h3>
               <p style=${muted}>${p.description}</p>
               ${href && html`<a href=${href} target="_blank" rel="noopener noreferrer nofollow" style=${{ color: c.accent }}>${business ? "Learn more" : "View project"} →</a>`}
+              </div>
             </div>`;
           })}
         </div>

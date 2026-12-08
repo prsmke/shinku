@@ -4,10 +4,13 @@ import { api } from "../api.js";
 import { useAction, useData } from "../lib/hooks.js";
 import { CATEGORIES, PLATFORMS } from "../lib/categories.js";
 import { TEXT_SIZE, checkPage, cleanPage, directUrl, slugify, viewData } from "../lib/page.js";
-import { FONTS, LINK_TYPES, PALETTES, TEMPLATES } from "../lib/themes.js";
+import { FONTS, LINK_TYPES, PALETTES, TEMPLATES, linkName } from "../lib/themes.js";
 import { useSession } from "../session.js";
+import { pageLink, shortLink } from "../lib/links.js";
 import ProfileView from "../components/ProfileView.js";
 import PhotoCrop from "../components/PhotoCrop.js";
+import LogoPicker, { BackgroundTip } from "../components/LogoPicker.js";
+import LinkIcon from "../components/LinkIcon.js";
 import Nav from "../components/Nav.js";
 import { Choice, Field, Loading, Message, NotFound, useTitle } from "../components/ui.js";
 
@@ -53,7 +56,7 @@ function EditorForm({ id, page }) {
     setCrop(url);
   };
   const text = (key, max) => ({ className: "field", maxLength: max, value: d[key], onChange: (e) => set({ [key]: e.target.value }) });
-  const address = html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">#/u/</span>
+  const address = html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">${shortLink("")}</span>
     <input className="field" maxLength="30" value=${slug} onChange=${(e) => { setSlug(e.target.value); setDirty(true); }} /></span><//>`;
 
   return html`<main className="wrap editor">
@@ -127,27 +130,34 @@ function EditorForm({ id, page }) {
 
         <section className="panel stack">
           <h2 className="h3">Links and accounts</h2>
+          <p className="muted small">Each link shows its app's logo on your page. You can use your own logo instead, for example for an "Other" link. For a clean result, remove its background first with the button or at${" "}<a className="strong-link" href="https://www.remove.bg/upload" target="_blank" rel="noopener noreferrer">remove.bg</a>.</p>
           ${d.links.map((l, i) => html`<div key=${i} className="item item-link">
             <select aria-label="Link type" className="field" value=${l.type} onChange=${(e) => editLink(i, { type: e.target.value })}>${LINK_TYPES.map((t) => html`<option key=${t} value=${t}>${t}</option>`)}</select>
             <input aria-label="Link label" className="field" placeholder="Label" value=${l.label} onChange=${(e) => editLink(i, { label: e.target.value })} />
+            ${l.type === "Other" && html`<input aria-label="Which social media or site" className="field span" maxLength="30" required
+              placeholder="Which social media or site? For example Pinterest" value=${l.site || ""} onChange=${(e) => editLink(i, { site: e.target.value })} />`}
             <input aria-label="Link address" className="field span" placeholder=${l.type === "Email" ? "you@example.com" : l.type === "Phone" ? "Phone number" : "https://…"} value=${l.url} onChange=${(e) => editLink(i, { url: e.target.value })} />
+            <div className="span"><${LogoPicker} kind="link" value=${l.logo || ""} title=${l.label || linkName(l)} onChange=${(logo) => editLink(i, { logo })}
+              fallback=${html`<${LinkIcon} link=${{ type: l.type }} />`} /></div>
             <div className="row span">
               ${i > 0 && html`<button type="button" className="linklike" onClick=${() => moveUp(i)}>Move up</button>`}
               <button type="button" className="linklike" onClick=${() => set({ links: d.links.filter((_, n) => n !== i) })}>Remove</button>
             </div>
           </div>`)}
-          ${d.links.length < 12 && html`<button type="button" className="btn btn-ghost" onClick=${() => set({ links: [...d.links, { type: "Website", label: "", url: "" }] })}>Add link</button>`}
+          ${d.links.length < 12 && html`<button type="button" className="btn btn-ghost" onClick=${() => set({ links: [...d.links, { type: "Website", label: "", url: "", logo: "" }] })}>Add link</button>`}
         </section>
 
         <section className="panel stack">
           <h2 className="h3">${business ? "Products and offers" : "Projects"}</h2>
+          ${d.projects.length > 0 && html`<${BackgroundTip} />`}
           ${d.projects.map((p, i) => html`<div key=${i} className="item">
+            <${LogoPicker} value=${p.logo || ""} title=${p.title} onChange=${(logo) => editProject(i, { logo })} />
             <input aria-label="Project title" className="field" placeholder="Name" value=${p.title} onChange=${(e) => editProject(i, { title: e.target.value })} />
             <input aria-label="Project description" className="field" placeholder="Short description" value=${p.description} onChange=${(e) => editProject(i, { description: e.target.value })} />
             <input aria-label="Project link" className="field" placeholder="Link (optional)" value=${p.url} onChange=${(e) => editProject(i, { url: e.target.value })} />
             <button type="button" className="linklike start" onClick=${() => set({ projects: d.projects.filter((_, n) => n !== i) })}>Remove</button>
           </div>`)}
-          ${d.projects.length < 8 && html`<button type="button" className="btn btn-ghost" onClick=${() => set({ projects: [...d.projects, { title: "", description: "", url: "" }] })}>${business ? "Add product" : "Add project"}</button>`}
+          ${d.projects.length < 8 && html`<button type="button" className="btn btn-ghost" onClick=${() => set({ projects: [...d.projects, { title: "", description: "", url: "", logo: "" }] })}>${business ? "Add product" : "Add project"}</button>`}
         </section>
       <//>`}
     </div>
@@ -167,7 +177,7 @@ function EditorForm({ id, page }) {
         <${Message} state=${action} />
         <button className="btn btn-primary" onClick=${save} disabled=${action.busy}>${action.busy ? "Saving…" : "Save page"}</button>
         <div className="grid g2 keep">
-          <a href=${`#/u/${live}`} target="_blank" className="btn btn-ghost btn-sm">View live</a>
+          <a href=${pageLink(live)} target="_blank" className="btn btn-ghost btn-sm">View live</a>
           ${dirty ? html`<button className="btn btn-ghost btn-sm" onClick=${() => action.fail("Save your page first.")}>Design card →</button>`
             : html`<${Link} to=${`/card/${id}`} className="btn btn-ghost btn-sm">Design card →<//>`}
         </div>

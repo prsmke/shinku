@@ -1,7 +1,15 @@
-import { SITE_URL } from "../config.js";
+import { SHORT_LINKS, SITE_URL } from "../config.js";
 
 /** The public address of the site, ending with "/". */
-export const siteBase = () => (SITE_URL || location.origin + location.pathname.replace(/index\.html$/, "")).replace(/\/?$/, "/");
+export const siteBase = () => (SITE_URL || new URL(".", location.href).href.split("#")[0]).replace(/\/?$/, "/");
+
+/** A customer's short page address, such as https://shinkucards.vercel.app/name. */
+export const pageLink = (slug) => `${siteBase()}${useShort() ? "" : "#/u/"}${slug}`;
+
+const useShort = () => SHORT_LINKS && !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
+/** The same address without "https://", for showing on screen. */
+export const shortLink = (slug) => pageLink(slug).replace(/^https?:\/\//, "");
 
 /** Written to the NFC chip and printed as the QR code. */
 export const cardLink = (code) => `${siteBase()}#/c/${code}`;
