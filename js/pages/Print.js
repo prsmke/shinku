@@ -12,6 +12,9 @@ import { Loading, Message, NotFound, useTitle } from "../components/ui.js";
 // PNG 1 is the front and PNG 2 is the back.
 const SIDES = [["front", "PNG 1 · Front"], ["back", "PNG 2 · Back"]];
 
+/** Files are named after the customer's page address, for example mike-tancontian_FRONT.png. */
+const fileBase = (o) => (o.slug || "").replace(/[^a-z0-9-]/gi, "") || `order-${o.id}`;
+
 export default function Print({ id }) {
   useTitle(`Order ${id} card files`);
   const { data, error, loading } = useData(async () => {
@@ -33,7 +36,7 @@ export default function Print({ id }) {
     // Both pictures are made before either is saved, so a failure never leaves only half a card.
     for (const side of sides) {
       const blob = await cardPng(cardOn(side));
-      files.push([blob, `shinku-order-${o.id}-${side === "front" ? "1-front" : "2-back"}.png`]);
+      files.push([blob, `${fileBase(o)}_${side.toUpperCase()}.png`]);
     }
     for (const [blob, name] of files) {
       saveFile(blob, name);
@@ -43,7 +46,7 @@ export default function Print({ id }) {
   });
 
   const savePdf = () => run("pdf", async () => {
-    saveFile(await cardPdf(SIDES.map(([side]) => cardOn(side))), `shinku-order-${o.id}-card.pdf`);
+    saveFile(await cardPdf(SIDES.map(([side]) => cardOn(side))), `${fileBase(o)}_CARD.pdf`);
     return "Saved the PDF. Page 1 is the front and page 2 is the back.";
   });
 
@@ -55,7 +58,7 @@ export default function Print({ id }) {
       ${SIDES.map(([side, label]) => html`<figure key=${side} className="print-side">
         <figcaption className="muted small no-print">${label}</figcaption>
         <div className="print-card" data-side=${side}><${CardFace} design=${o.design} side=${side} qr=${qr} /></div>
-        <button type="button" className="linklike no-print" disabled=${action.busy} onClick=${() => download([side])}>Download ${side} PNG</button>
+        <button type="button" className="linklike no-print" disabled=${action.busy} onClick=${() => download([side])}>Download ${fileBase(o)}_${side.toUpperCase()}.png</button>
       </figure>`)}
       <div className="print-actions no-print">
         <button type="button" className="btn btn-primary" disabled=${action.busy} onClick=${() => download(["front", "back"])}>${action.busy && making === "png" ? "Making PNG files…" : "Download card (2 PNG files)"}</button>

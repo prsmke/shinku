@@ -18,7 +18,7 @@ export default function Public({ slug }) {
 
   if (loading || error) return html`<${Loading} error=${error} />`;
   if (!page) return html`<${NotFound} />`;
-  if (direct) return html`<main className="center-screen"><p className="muted">Opening ${page.social.platform}…</p><a className="strong-link" href=${direct}>Continue</a></main>`;
+  if (direct) return html`<main className="center-screen"><p className="muted">Opening ${page.social.platform === "Website" ? "the website" : page.social.platform}…</p><a className="strong-link" href=${direct}>Continue</a></main>`;
   const onSave = page.category === "social" ? undefined : () => saveContact(page, slug, pageLink(slug));
   return html`<main className="public"><${ProfileView} data=${viewData(page)} onSave=${onSave} brand=${slug === "sample"} /></main>`;
 }

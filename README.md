@@ -167,7 +167,7 @@ npx.cmd vercel --prod
 2. Use blank NTAG213 or NTAG215 cards.
 3. Log in as the owner, open **Orders**, and copy the link under "Write this to the NFC chip".
 4. In a phone app such as **NFC Tools**, write it as a **URL** record, then tap the card to test it.
-5. **Download card (PNG or PDF)** on the order opens the card files screen. **Download card (2 PNG files)** saves PNG 1, the front (`shinku-order-…-1-front.png`), and PNG 2, the back with its QR code (`…-2-back.png`). Each is 2022 × 1276 px (1276 × 2022 for the upright design), which is 600 dpi on a standard card, with square corners and no shadow. If your browser asks about multiple downloads, allow it, or use **Download front PNG** and **Download back PNG**. **Save as PDF** saves one file (`shinku-order-…-card.pdf`) with the front on page 1 and the back on page 2, each page exactly 85.6 × 54 mm (54 × 85.6 mm for the upright design). If you print it, choose actual size (100%).
+5. **Download card (PNG or PDF)** on the order opens the card files screen. **Download card (2 PNG files)** saves PNG 1, the front (`USERNAME_FRONT.png`), and PNG 2, the back with its QR code (`USERNAME_BACK.png`). USERNAME is the customer's page address, for example `mike-tancontian_FRONT.png`. Each is 2022 × 1276 px (1276 × 2022 for the upright design), which is 600 dpi on a standard card, with square corners and no shadow. If your browser asks about multiple downloads, allow it, or use the single download link under each side. **Save as PDF** saves one file (`USERNAME_CARD.pdf`) with the front on page 1 and the back on page 2, each page exactly 85.6 × 54 mm (54 × 85.6 mm for the upright design). If you print it, choose actual size (100%).
 
 ## Payments
 

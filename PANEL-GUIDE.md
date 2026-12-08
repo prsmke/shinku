@@ -5,7 +5,7 @@ Shinku lets a person or business design an online page and an NFC card, pay once
 
 ## Demo script (about 7 minutes)
 1. **Home page.** (A nice opener: open **About** first and press **Tap the card**.) Show the color buttons, then pick a province in "Price and shipping to your province". Open **Designs**, type a panel member's business name, upload a transparent PNG logo (have one ready), switch collections and colors, and press **Use this design**.
-2. **Sign up** as a new customer and choose a category: Business, Personal portfolio or One social account.
+2. **Sign up** as a new customer and choose a category: Business, Personal portfolio or One link only (their own website or one social account).
 3. **Design the page.** Change template, palette and font. Add links. Save, then "View live".
 4. **Design the card.** Change style and text, or upload a design.
 5. **Checkout.** Choose a province and watch the fee change. Pick GCash and place the order.
@@ -46,7 +46,7 @@ Three more tables, `provinces`, `shipping_rates` and `settings`, hold the delive
 The 82 provinces and Metro Manila are grouped into 6 zones. Each zone has a standard and an express rate with delivery days. Total = card price + rate of the chosen zone and courier. The database calculates it, so a customer cannot change the price from the browser. This is a zone table that the shop maintains, not a live courier quote.
 
 ## Questions the panel may ask
-**What happens when the card is tapped?** The phone opens a link like `…/#/c/abc123`. The database counts the tap and the site shows the customer's page, or opens their social account.
+**What happens when the card is tapped?** The phone opens a link like `…/#/c/abc123`. The database counts the tap and the site shows the customer's page, or opens their website or social account directly.
 
 **Does the customer need a new card after editing?** No. The chip only holds the link.
 

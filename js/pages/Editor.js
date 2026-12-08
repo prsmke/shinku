@@ -71,12 +71,12 @@ function EditorForm({ id, page }) {
       </section>
 
       ${isSocial && html`<section className="panel stack">
-        <h2 className="h3">Which account should a tap open?</h2>
+        <h2 className="h3">Which link should a tap open?</h2>
         <div className="grid g3 keep">
           ${Object.keys(PLATFORMS).map((k) => html`<${Choice} key=${k} pressed=${social.platform === k} onClick=${() => set({ social: { ...social, platform: k } })}>${k}<//>`)}
         </div>
-        <${Field} label=${PLATFORMS[social.platform].base ? "Profile link or username" : "Profile link"}>
-          <input className="field" maxLength="300" placeholder=${PLATFORMS[social.platform].base ? "@yourname or https://…" : "https://…"} value=${social.url} onChange=${(e) => set({ social: { ...social, url: e.target.value } })} />
+        <${Field} label=${social.platform === "Website" ? "Website address" : PLATFORMS[social.platform].base ? "Profile link or username" : "Profile link"}>
+          <input className="field" maxLength="300" placeholder=${social.platform === "Website" ? "yourname.com" : PLATFORMS[social.platform].base ? "@yourname or https://…" : "https://…"} value=${social.url} onChange=${(e) => set({ social: { ...social, url: e.target.value } })} />
         <//>
         <${Field} label="Your name"><input ...${text("name", 60)} /><//>
         ${address}
@@ -167,7 +167,7 @@ function EditorForm({ id, page }) {
         <div className="phone-screen scroll">
           ${direct ? html`<div className="direct">
             <p className="gradient-text big">${social.platform}</p>
-            <p className="muted small">A tap opens your account directly.</p>
+            <p className="muted small">A tap opens your ${social.platform === "Website" ? "website" : "account"} directly.</p>
             <p className="xsmall break">${target || "Add your link to see it here."}</p>
             ${target && html`<a href=${target} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Test the link</a>`}
           </div>` : html`<${ProfileView} data=${viewData({ ...view, name: view.name || "Your Name" })} />`}

@@ -2,7 +2,7 @@ import { Fragment, html, useState } from "../react.js";
 import { navigate } from "../router.js";
 import { api } from "../api.js";
 import { useAction, useData } from "../lib/hooks.js";
-import { cleanPage } from "../lib/page.js";
+import { cleanPage, directUrl } from "../lib/page.js";
 import { prepareArtwork } from "../lib/images.js";
 import { COURIERS, METHODS, MODE_NOTES, eta, optionsFor } from "../lib/shipping.js";
 import { ART_HEIGHT, ART_WIDTH, CARD_LAYOUTS, CARD_STYLES, FONTS, money } from "../lib/themes.js";
@@ -204,7 +204,8 @@ export default function CardDesigner({ id }) {
   if (!data.page) return html`<${NotFound} />`;
   const p = cleanPage(data.page.data);
   const social = p.social.platform === "Other" ? "social media" : p.social.platform;
-  const title = p.category === "social" ? `Find me on ${social}` : p.headline;
+  const site = p.social.platform === "Website" && directUrl(p) ? new URL(directUrl(p)).hostname.replace(/^www\./, "") : "";
+  const title = p.category === "social" ? (p.social.platform === "Website" ? site || "Visit my website" : `Find me on ${social}`) : p.headline;
   // A design and logo picked in the gallery are already selected.
   const picked = rememberedDesign();
   const brand = rememberedLogo();

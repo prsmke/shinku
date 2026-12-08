@@ -75,7 +75,7 @@ export function checkPage(d, fallbackName) {
   if (badProject) throw new Error(`Check the link for the project "${badProject.title}".`);
   const { platform, url } = clean.social;
   if (clean.category === "social" && !socialUrl(platform, url)) {
-    throw new Error(platform === "Other" ? "Enter the full link to your account." : `Enter your ${platform} link${PLATFORMS[platform].base ? " or username" : ""}.`);
+    throw new Error(platform === "Other" ? "Enter the full link to your account." : platform === "Website" ? "Enter your website address, for example yourname.com." : `Enter your ${platform} link${PLATFORMS[platform].base ? " or username" : ""}.`);
   }
   if (JSON.stringify(clean).length > 590_000) throw new Error("Your page is too large to save. Use a smaller photo or fewer logos.");
   return clean;
@@ -91,7 +91,7 @@ export function directUrl(d) {
 export function viewData(d) {
   if (d.category !== "social") return d;
   const url = socialUrl(d.social.platform, d.social.url);
-  const label = d.social.platform === "Other" ? "Visit my account" : `Visit my ${d.social.platform}`;
+  const label = d.social.platform === "Other" ? "Visit my account" : d.social.platform === "Website" ? "Visit my website" : `Visit my ${d.social.platform}`;
   return { ...d, bio: "", skills: [], projects: [], links: url ? [{ type: d.social.platform, label, url }] : [] };
 }
 

@@ -96,7 +96,7 @@ export const LEGAL = {
           "Our web host, for the website itself.",
           "PayMongo, only if you choose online checkout. Its page may set its own cookies.",
         ],
-        "Links on a customer's page, and cards that open a social account directly, take you to other websites with their own cookies.",
+        "Links on a customer's page, and cards that open a website or social account directly, take you to other websites with their own cookies.",
       ]],
       ["Your choices", ["You can log out, or clear the site's data in your browser settings. If you block storage, you may not be able to stay logged in or keep a chosen design."]],
       ["Contact", ["Questions about tracking: {contact}."]],
