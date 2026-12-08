@@ -22,8 +22,8 @@ export function useRoute() {
 
 /** A customer's page (/u/name) gets its short address, /name; every other page stays #/name. */
 export const href = (path) => {
-  const page = path.match(/^\/u\/([a-z0-9-]+)$/);
-  return page ? pageLink(page[1]) : `#${path}`;
+  const page = path.match(/^\/u\/([a-z0-9-]+)(\?.*)?$/);
+  return page ? pageLink(page[1]) + (page[2] || "") : `#${path}`;
 };
 
 export const navigate = (path, replace = false) => {

@@ -19,7 +19,7 @@ export default function Print({ id }) {
   useTitle(`Order ${id} card files`);
   const { data, error, loading } = useData(async () => {
     const o = await api.order(id);
-    return { o, qr: o && (await QRCode.toDataURL(cardLink(o.code), { margin: 2, width: 600 })) };
+    return { o, qr: o && (await QRCode.toDataURL(cardLink(o), { margin: 2, width: 600 })) };
   }, [id]);
   const sheet = useRef(null);
   const action = useAction();
@@ -65,7 +65,7 @@ export default function Print({ id }) {
         <button type="button" className="btn btn-ghost" disabled=${action.busy} onClick=${savePdf}>${action.busy && making === "pdf" ? "Making the PDF…" : "Save as PDF"}</button>
       </div>
       <div className="no-print"><${Message} state=${action} /></div>
-      <p className="xsmall break">NFC link: ${cardLink(o.code)}</p>
+      <p className="xsmall break">NFC link: ${cardLink(o)}</p>
       ${o.design.artwork && html`<a href=${o.design.artwork} download=${`order-${o.id}-uploaded-design.jpg`} className="strong-link no-print">Download the uploaded front design</a>`}
       ${isLogo(o.design.logo) && html`<a href=${o.design.logo} download=${`order-${o.id}-logo.png`} className="strong-link no-print">Download the uploaded logo</a>`}
     </main>

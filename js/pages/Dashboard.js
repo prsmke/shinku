@@ -60,6 +60,7 @@ export default function Dashboard() {
           ${cards.map((c) => html`<div key=${c.id} className="panel">
             <div className=${c.active ? "" : "off"}><${CardFace} design=${c.design} /></div>
             <p className="muted small mt">${c.taps} taps · opens ${shortLink(c.slug)} · ${c.active ? "Active" : "Turned off"}</p>
+            ${!c.active && html`<p className="muted xsmall">While every card for this page is off, ${shortLink(c.slug)} shows that the card is turned off.</p>`}
             <div className="row mt-sm">
               <button className="btn btn-ghost btn-sm" disabled=${action.busy} onClick=${() => toggle(c.id)}>${c.active ? "Turn off (lost card)" : "Turn back on"}</button>
               <${Link} to=${`/c/${c.code}`} className="linklike">Test a tap<//>

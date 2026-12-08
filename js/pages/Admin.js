@@ -36,7 +36,7 @@ function OrderRow({ o, reload }) {
       ${o.design.artwork && html`<p className="brand-text mt-sm">Customer uploaded their own design. Check it before printing.</p>`}
       ${o.design.logo && html`<p className="brand-text mt-sm">Customer uploaded a logo. Check its background and sharpness before printing.</p>`}
       <p className="muted xsmall mt">Write this to the NFC chip:</p>
-      <code className="chip-link">${cardLink(o.code)}</code>
+      <code className="chip-link">${cardLink(o)}</code>
       <${Link} to=${`/admin/print/${o.id}`} className="strong-link">Download card (PNG or PDF)<//>
     </div>
     ${o.status === "cancelled" ? html`<p className="error">Cancelled</p>` : html`<form onSubmit=${submit} className="stack-sm top">

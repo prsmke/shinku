@@ -23,6 +23,7 @@ export const api = {
   shop: () => rpc("shop_info"),
   publicPage: (slug) => rpc("public_page", { p_slug: slug }),
   tapCard: (code) => rpc("tap_card", { p_code: code }),
+  openPage: (slug) => rpc("open_page", { p_slug: slug }),
 
   me: () => rpc("me"),
   myPages: () => rpc("my_pages"),

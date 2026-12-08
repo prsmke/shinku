@@ -56,8 +56,13 @@ function EditorForm({ id, page }) {
     setCrop(url);
   };
   const text = (key, max) => ({ className: "field", maxLength: max, value: d[key], onChange: (e) => set({ [key]: e.target.value }) });
-  const address = html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">${shortLink("")}</span>
-    <input className="field" maxLength="30" value=${slug} onChange=${(e) => { setSlug(e.target.value); setDirty(true); }} /></span><//>`;
+  const address = page.locked
+    ? html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">${shortLink("")}</span>
+        <input className="field" value=${slug} readOnly aria-describedby="address-locked" /></span>
+        <small id="address-locked" className="muted xsmall">This address is on your card's chip and QR code, so it cannot be changed. Make a new page for a new address.</small><//>`
+    : html`<${Field} label="Page address"><span className="row nowrap"><span className="muted small">${shortLink("")}</span>
+    <input className="field" maxLength="30" value=${slug} onChange=${(e) => { setSlug(e.target.value); setDirty(true); }} /></span>
+    <small className="muted xsmall">This address goes on your card. Once you order a card it cannot be changed.</small><//>`;
 
   return html`<main className="wrap editor">
     <div className="stack min0">

@@ -34,7 +34,7 @@ const ROUTES = [
   [/^(privacy|terms|cookies|data-privacy)$/, "all", ([page]) => html`<${Legal} key=${page} page=${page} />`],
   [/^login$/, "all", () => html`<${Auth} key="login" mode="login" />`],
   [/^signup$/, "all", () => html`<${Auth} key="signup" mode="signup" />`],
-  [/^u\/([^/]+)$/, "all", ([slug]) => html`<${Public} key=${slug} slug=${decode(slug)} />`],
+  [/^u\/([^/]+)$/, "all", ([slug], query) => html`<${Public} key=${slug} slug=${decode(slug)} query=${query} />`],
   [/^c\/([^/]+)$/, "all", ([code]) => html`<${Tap} key=${code} code=${decode(code)} />`],
   [/^new$/, "user", () => html`<${New} />`],
   [/^dashboard$/, "user", () => html`<${Dashboard} />`],

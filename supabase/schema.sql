@@ -239,7 +239,25 @@ language sql security definer set search_path = public stable as $$
   where p.slug = p_slug and p.published and not a.blocked
 $$;
 
--- The address written to the NFC chip and the QR code ends here.
+-- A visit to the short page address (…/name). New cards hold this address on the NFC chip and QR code,
+-- so a visit counts as a tap on the page's newest card that is on. When every card for the page has been
+-- turned off (a lost card), the address opens nothing, so the finder cannot use it.
+create or replace function public.open_page(p_slug text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare pg record; v_card bigint;
+begin
+  select p.id, p.slug, p.data into pg from pages p join accounts a on a.id = p.user_id
+  where p.slug = p_slug and p.published and not a.blocked;
+  if not found then return null; end if;
+  if exists (select 1 from cards where page_id = pg.id) then
+    select id into v_card from cards where page_id = pg.id and active order by id desc limit 1;
+    if v_card is null then return jsonb_build_object('off', true); end if;
+    insert into taps (card_id) values (v_card);
+  end if;
+  return jsonb_build_object('slug', pg.slug, 'data', pg.data);
+end $$;
+
+-- Cards made before short addresses hold …/#/c/code on the chip, and still end here.
 create or replace function public.tap_card(p_code text) returns text
 language plpgsql security definer set search_path = public as $$
 declare c record;
@@ -262,13 +280,15 @@ $$;
 
 create or replace function public.my_pages() returns jsonb
 language sql security definer set search_path = public stable as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'slug', slug, 'data', data) order by id), '[]'::jsonb)
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'slug', slug, 'data', data,
+    'locked', exists (select 1 from cards c where c.page_id = pages.id)) order by id), '[]'::jsonb)
   from pages where user_id = auth.uid()
 $$;
 
 create or replace function public.my_page(p_id bigint) returns jsonb
 language sql security definer set search_path = public stable as $$
-  select jsonb_build_object('id', id, 'slug', slug, 'data', data) from pages where id = p_id and user_id = auth.uid()
+  select jsonb_build_object('id', id, 'slug', slug, 'data', data,
+    'locked', exists (select 1 from cards c where c.page_id = pages.id)) from pages where id = p_id and user_id = auth.uid()
 $$;
 
 create or replace function public.create_page(p_data jsonb) returns bigint
@@ -292,6 +312,10 @@ language plpgsql security definer set search_path = public as $$
 declare u uuid := need_user(); s text := coalesce(p_slug, '');
 begin
   if not exists (select 1 from pages where id = p_id and user_id = u) then raise exception 'Page not found.'; end if;
+  -- The address is written on the card's chip and QR code, so it stays once a card is ordered.
+  if s <> (select slug from pages where id = p_id) and exists (select 1 from cards where page_id = p_id) then
+    raise exception 'This page address is on your card, so it cannot be changed. Make a new page for a new address.';
+  end if;
   if s !~ '^[a-z0-9-]{2,30}(-[0-9]+)?$' then raise exception 'Your page address needs at least 2 letters or numbers.'; end if;
   if s = 'sample' or exists (select 1 from pages where slug = s and id <> p_id) then raise exception '"%" is already taken.', s; end if;
   perform check_page_data(p_data);
@@ -678,13 +702,13 @@ begin
     select p.oid::regprocedure as sig, p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname = any (array[
       'handle_new_user','need_user','is_admin','need_admin','setting','card_price','pay_mode_for','add_event','mark_paid','order_json',
-      'own_order','check_page_data','shop_info','public_page','tap_card','me','my_pages','my_page','create_page','save_page','my_cards',
+      'own_order','check_page_data','shop_info','public_page','open_page','tap_card','me','my_pages','my_page','create_page','save_page','my_cards',
       'toggle_card','place_order','my_orders','order_detail','simulate_payment','submit_reference','cancel_order','admin_orders',
       'review_payment','update_order','admin_settings','save_shop','save_rates',
       'user_json','other_account','admin_users','admin_user','admin_rename_user','admin_set_admin','admin_set_blocked','admin_delete_user','admin_set_password'])
   loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.name in ('shop_info','public_page','tap_card') then
+    if f.name in ('shop_info','public_page','open_page','tap_card') then
       execute format('grant execute on function %s to anon, authenticated', f.sig);
     elsif f.name in ('me','my_pages','my_page','create_page','save_page','my_cards','toggle_card','place_order','my_orders','order_detail',
                      'simulate_payment','submit_reference','cancel_order','admin_orders','review_payment','update_order','admin_settings','save_shop','save_rates',
